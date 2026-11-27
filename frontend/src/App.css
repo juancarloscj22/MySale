@@ -40,7 +40,7 @@
 @media (max-width: 640px) {
   .nebula-layer {
     --nebula-opacity: 0.68;
-    filter: blur(6px) saturate(1.2);
+    filter: saturate(1.2);
     animation-duration: 28s, 24s;
   }
 }

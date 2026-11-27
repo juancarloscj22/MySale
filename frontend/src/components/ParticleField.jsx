@@ -70,7 +70,7 @@ export default function ParticleField({ className = '' }) {
       if (!rect.width || !rect.height) return;
 
       const isMobile = rect.width < 640;
-      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
       const previousWidth = width;
       const previousHeight = height;
       width = rect.width;
