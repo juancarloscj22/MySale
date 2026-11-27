@@ -43,6 +43,7 @@ export default function Navbar() {
     ...(profile?.role === 'developer' ? [{ to: '/dev', label: 'Dev' }] : []),
   ];
   const storefrontColorTheme = pathname === '/' || pathname === '/catalog';
+  const blurCatalogMenu = pathname === '/catalog' && mobileMenuOpen;
 
   const handleSignOut = async () => {
     setSignOutError('');
@@ -154,7 +155,7 @@ export default function Navbar() {
         aria-hidden={!mobileMenuOpen}
         className={`grid overflow-hidden transition-all duration-300 ease-out md:hidden ${
           mobileMenuOpen
-            ? 'grid-rows-[1fr] border-t border-slate-700 bg-slate-950 opacity-100'
+            ? `grid-rows-[1fr] border-t border-slate-700 ${blurCatalogMenu ? 'bg-slate-950/75 backdrop-blur-md' : 'bg-slate-950'} opacity-100`
             : 'pointer-events-none grid-rows-[0fr] border-t-0 opacity-0'
         }`}
       >

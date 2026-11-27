@@ -16,6 +16,7 @@ export default function VapeCard({ product, acceptingOrders }) {
   const [quantity, setQuantity] = useState(1);
   const selectedFlavor = availableFlavors.find((flavor) => flavor.id === selectedFlavorId);
   const hasStock = availableFlavors.some((flavor) => flavor.stock > 0);
+  const bundle = product.is_bundle;
 
   return (
     <article
@@ -43,21 +44,23 @@ export default function VapeCard({ product, acceptingOrders }) {
       </Link>
 
       <div className="product-card-copy min-w-0 space-y-2 p-3 sm:p-4">
-        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-          <span className="product-tag rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold leading-tight text-emerald-700">
-            {product.category}
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+          <span className="product-meta product-flavor-count text-xs text-slate-500 sm:text-sm">
+            {hasStock ? bundle ? `${product.bundleComponents.length} productos incluidos` : `${availableFlavors.length} sabores` : 'Agotado'}
           </span>
-          <span className="product-meta product-flavor-count text-xs text-slate-500 sm:text-sm">{hasStock ? `${availableFlavors.length} sabores` : 'Agotado'}</span>
-          </div>
+        </div>
 
         <div className="min-w-0">
-          <p className="product-brand uppercase tracking-[0.14em] text-slate-400">{product.brand}</p>
-          <h3 className="product-name mt-1 text-xl font-bold leading-snug text-slate-900 sm:text-2xl">{product.name}</h3>
+          <h3 className="product-name text-xl font-bold leading-snug text-slate-900 sm:text-2xl">{product.name}</h3>
         </div>
 
         <div className="flex min-w-0 items-center justify-between">
           <div className="min-w-0">
-            <p className="product-meta text-xs leading-tight text-slate-500 sm:text-sm">{selectedFlavor ? `${selectedFlavor.flavor} · ${selectedFlavor.stock} disponibles` : 'Selecciona un sabor'}</p>
+            {!bundle && (
+              <p className="product-meta text-xs leading-tight text-slate-500 sm:text-sm">
+                {selectedFlavor ? selectedFlavor.flavor : 'Selecciona un sabor'}
+              </p>
+            )}
             {product.discount_percent > 0 ? (
               <>
                 <p className="product-original-price text-sm text-slate-500 line-through">${product.originalPrice.toFixed(2)}</p>
@@ -68,9 +71,17 @@ export default function VapeCard({ product, acceptingOrders }) {
             )}
           </div>
         </div>
-        {availableFlavors.length > 0 && (
+        {bundle && (
+          <ul className="space-y-1 text-xs text-slate-600 sm:text-sm">
+            {product.bundleComponents.map((component) => (
+              <li key={component.flavor_id}>
+                {component.product_name} · {component.flavor} × {component.quantity}
+              </li>
+            ))}
+          </ul>
+        )}
+        {!bundle && availableFlavors.length > 0 && (
           <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold text-slate-600 sm:text-sm">Elige un sabor</span>
             <select
               value={selectedFlavorId}
               onChange={(event) => {
@@ -93,7 +104,7 @@ export default function VapeCard({ product, acceptingOrders }) {
           </label>
         )}
         <div className="space-y-3">
-          <RewardRedeemButton product={product} storeOpen={acceptingOrders} />
+          {!bundle && <RewardRedeemButton product={product} storeOpen={acceptingOrders} />}
           <div className="flex w-full items-stretch gap-2">
             <QuantitySelector
               value={quantity}

@@ -30,12 +30,7 @@ export default function Catalog() {
 
   return (
     <div className="catalog-page mx-auto max-w-[108rem] px-2 py-12 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="catalog-intro">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-600">Catálogo</p>
-          <h1 className="catalog-headline mt-2 text-4xl font-black text-slate-900">Encuentra tu próximo favorito</h1>
-        </div>
-
+      <div className="mb-8 flex justify-end">
         {!loading && !error && (
           <div className="catalog-count rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-600 shadow-sm">
             {products.length} productos disponibles

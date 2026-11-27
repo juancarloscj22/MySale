@@ -102,19 +102,13 @@ export async function getAllOrders() {
   return data;
 }
 
-export async function getOrdersForDeliveryMonth(year, month) {
-  const start = new Date(year, month, 1);
-  const end = new Date(year, month + 1, 1);
-  const toLocalDate = (date) => {
-    const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-    return localDate.toISOString().slice(0, 10);
-  };
-
+export async function getOrdersWithDeliveryDate() {
   const { data, error } = await supabase
     .from('orders')
     .select('id, delivery_date, delivery_time, delivery_name, status')
-    .gte('delivery_date', toLocalDate(start))
-    .lt('delivery_date', toLocalDate(end))
+    .neq('status', 'cancelled')
+    .neq('status', 'completed')
+    .not('delivery_date', 'is', null)
     .order('delivery_date')
     .order('delivery_time', { nullsFirst: false })
     .limit(500);

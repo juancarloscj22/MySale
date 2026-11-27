@@ -23,6 +23,7 @@ const MyAccount = lazy(() => import('./views/cliente/MyAccount'));
 const Auth = lazy(() => import('./views/auth/Auth'));
 const Dashboard = lazy(() => import('./views/admin/Dashboard'));
 const Inventory = lazy(() => import('./views/admin/Inventory'));
+const Bundles = lazy(() => import('./views/admin/Bundles'));
 const Orders = lazy(() => import('./views/admin/Orders'));
 const UserManager = lazy(() => import('./views/admin/UserManager'));
 const Coupons = lazy(() => import('./views/admin/Coupons'));
@@ -158,6 +159,16 @@ function Storefront() {
                 <ProtectedRoute>
                   <AdminRoute>
                     <Inventory />
+                  </AdminRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/bundles"
+              element={
+                <ProtectedRoute>
+                  <AdminRoute>
+                    <Bundles />
                   </AdminRoute>
                 </ProtectedRoute>
               }

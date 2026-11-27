@@ -74,15 +74,16 @@ export default function ProductDetail() {
 
         <div className="product-detail-copy space-y-6">
           <div>
-            <p className="text-4xl font-semibold uppercase tracking-[0.2em] text-white">{product.brand}</p>
-            <h1 className="mt-3 text-2xl font-black text-white">{product.name}</h1>
+            <h1 className="text-2xl font-black text-white">{product.name}</h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-white">
-            <span className="text-5xl leading-tight">{product.nicotine || 'Nicotina no especificada'}</span>
-            <span>•</span>
-            <span className="text-5xl leading-tight">{product.puffs ? `${product.puffs} puffs` : 'Caladas no especificadas'}</span>
-          </div>
+          {!product.is_bundle && (
+            <div className="flex flex-wrap items-center gap-3 text-white">
+              <span className="text-5xl leading-tight">{product.nicotine || 'Nicotina no especificada'}</span>
+              <span>•</span>
+              <span className="text-5xl leading-tight">{product.puffs ? `${product.puffs} puffs` : 'Caladas no especificadas'}</span>
+            </div>
+          )}
 
           <div>
             {product.discount_percent > 0 && (
@@ -97,32 +98,45 @@ export default function ProductDetail() {
           </div>
           <p className="product-description text-base leading-7 text-white">{product.description}</p>
 
-          <label className="block">
-            <span className="text-sm font-semibold text-white">Selecciona un sabor *</span>
-            <select
-              value={selectedFlavor?.id ?? ''}
-              onChange={(event) => {
-                setSelectedFlavorId(event.target.value);
-                setQuantity(1);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              disabled={availableFlavors.length === 0}
-              className="product-detail-flavor flavor-select mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-xs font-semibold text-slate-700 outline-none focus:border-emerald-500 disabled:cursor-not-allowed disabled:bg-slate-100"
-            >
-              {availableFlavors.length === 0 && <option value="">Sin sabores disponibles</option>}
-              {availableFlavors.length > 0 && !selectedFlavor && (
-                <option value="" disabled>Sin sabores disponibles</option>
-              )}
-              {availableFlavors.map((flavor) => (
-                <option key={flavor.id} value={flavor.id} disabled={flavor.stock === 0}>
-                  {flavor.flavor} · {flavor.stock > 0 ? `${flavor.stock} disponibles` : 'Agotado'}
-                </option>
-              ))}
-            </select>
-          </label>
+          {product.is_bundle ? (
+            <section className="rounded-2xl border border-slate-700 bg-slate-900 p-4 text-white">
+              <h2 className="font-bold">Este paquete incluye</h2>
+              <ul className="mt-2 space-y-2 text-sm">
+                {product.bundleComponents.map((component) => (
+                  <li key={component.flavor_id}>
+                    {component.product_name} · {component.flavor} × {component.quantity}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : (
+            <label className="block">
+              <span className="text-sm font-semibold text-white">Selecciona un sabor *</span>
+              <select
+                value={selectedFlavor?.id ?? ''}
+                onChange={(event) => {
+                  setSelectedFlavorId(event.target.value);
+                  setQuantity(1);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                disabled={availableFlavors.length === 0}
+                className="product-detail-flavor flavor-select mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-xs font-semibold text-slate-700 outline-none focus:border-emerald-500 disabled:cursor-not-allowed disabled:bg-slate-100"
+              >
+                {availableFlavors.length === 0 && <option value="">Sin sabores disponibles</option>}
+                {availableFlavors.length > 0 && !selectedFlavor && (
+                  <option value="" disabled>Sin sabores disponibles</option>
+                )}
+                {availableFlavors.map((flavor) => (
+                  <option key={flavor.id} value={flavor.id} disabled={flavor.stock === 0}>
+                    {flavor.flavor} · {flavor.stock > 0 ? `${flavor.stock} disponibles` : 'Agotado'}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
 
           <div className="space-y-4">
-            <RewardRedeemButton product={product} storeOpen={acceptingOrders} />
+            {!product.is_bundle && <RewardRedeemButton product={product} storeOpen={acceptingOrders} />}
             <div className="flex w-full items-stretch gap-2">
               {acceptingOrders ? (
                 <>
@@ -138,7 +152,9 @@ export default function ProductDetail() {
                     disabled={!selectedFlavor || selectedFlavor.stock === 0}
                     className="product-detail-action min-w-0 flex-1 rounded-full border border-slate-900 bg-[#39E639] px-4 py-3 text-xl font-bold text-black transition hover:bg-[#2fcf2f] disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-300 sm:text-2xl"
                   >
-                    {selectedFlavor ? 'Agregar al carrito' : 'Sin sabores disponibles'}
+                    {selectedFlavor
+                      ? 'Agregar al carrito'
+                      : product.is_bundle ? 'Sin paquetes disponibles' : 'Sin sabores disponibles'}
                   </button>
                 </>
               ) : acceptingOrders === false ? (
@@ -167,7 +183,6 @@ export default function ProductDetail() {
           )}
 
           <div className="product-stock-panel grid gap-3 rounded-2xl border border-slate-700 bg-slate-900 p-4 text-xs text-white">
-            <div className="flex justify-between"><span>Marca</span><strong>{product.brand}</strong></div>
             <div className="flex justify-between"><span>Stock total</span><strong>{product.stock > 0 ? `${product.stock} unidades` : 'Agotado'}</strong></div>
             <div className="flex justify-between"><span>Disponibilidad</span><strong>{product.active ? 'Activo' : 'Inactivo'}</strong></div>
           </div>

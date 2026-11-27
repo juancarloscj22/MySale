@@ -2,15 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import OrderAcceptanceControl from '../../components/OrderAcceptanceControl';
 import { getAdminDashboardMetrics } from '../../services/dashboard';
-import { getOrdersForDeliveryMonth } from '../../services/orders';
+import { getOrdersWithDeliveryDate } from '../../services/orders';
 
 const formatNumber = (value) => new Intl.NumberFormat('es-MX').format(value);
-const dateKey = (date) => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
 const statusLabels = {
   pending: 'Pendiente',
   confirmed: 'Confirmado',
@@ -25,12 +19,7 @@ export default function Dashboard() {
   const [metrics, setMetrics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [calendarMonth, setCalendarMonth] = useState(() => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1);
-  });
-  const [selectedDate, setSelectedDate] = useState(() => dateKey(new Date()));
-  const [calendarOrders, setCalendarOrders] = useState([]);
+  const [deliveryOrders, setDeliveryOrders] = useState([]);
   const [calendarLoading, setCalendarLoading] = useState(true);
   const [calendarError, setCalendarError] = useState('');
 
@@ -56,10 +45,10 @@ export default function Dashboard() {
   useEffect(() => {
     let active = true;
 
-    getOrdersForDeliveryMonth(calendarMonth.getFullYear(), calendarMonth.getMonth())
+    getOrdersWithDeliveryDate()
       .then((result) => {
         if (active) {
-          setCalendarOrders(result);
+          setDeliveryOrders(result);
           setCalendarError('');
         }
       })
@@ -73,34 +62,7 @@ export default function Dashboard() {
     return () => {
       active = false;
     };
-  }, [calendarMonth]);
-
-  const moveCalendar = (offset) => {
-    const nextMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + offset, 1);
-    setCalendarLoading(true);
-    setCalendarError('');
-    setCalendarMonth(nextMonth);
-    setSelectedDate(dateKey(nextMonth));
-  };
-
-  const monthTitle = new Intl.DateTimeFormat('es-MX', {
-    month: 'long',
-    year: 'numeric',
-  }).format(calendarMonth);
-  const firstWeekday = (new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).getDay() + 6) % 7;
-  const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
-  const calendarCells = [
-    ...Array.from({ length: firstWeekday }, () => null),
-    ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
-  ];
-  const ordersByDate = calendarOrders.reduce((ordersByDay, order) => {
-    ordersByDay[order.delivery_date] = [...(ordersByDay[order.delivery_date] ?? []), order];
-    return ordersByDay;
-  }, {});
-  const selectedDayOrders = ordersByDate[selectedDate] ?? [];
-  const selectedDateLabel = new Intl.DateTimeFormat('es-MX', {
-    dateStyle: 'full',
-  }).format(new Date(`${selectedDate}T12:00:00`));
+  }, []);
 
   const cards = metrics
     ? [
@@ -150,90 +112,36 @@ export default function Dashboard() {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-white">
-            Stock bajo: 5 unidades o menos. Ventas estimadas: pedidos de hoy excepto los cancelados.
-          </p>
         </>
       )}
 
-      <section className="order-last mt-2 rounded-3xl border border-slate-700 bg-slate-900 p-5 text-white shadow-sm sm:p-7">
+      <section className="mt-2 rounded-3xl border border-slate-700 bg-slate-900 p-5 text-white shadow-sm sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-white">Calendario de entregas</h2>
-            <p className="mt-1 text-sm text-slate-300">Pedidos organizados por fecha y hora preferida.</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => moveCalendar(-1)}
-              aria-label="Mes anterior"
-              className="rounded-full border border-slate-600 px-3 py-2 font-semibold text-white hover:bg-slate-700"
-            >
-              ←
-            </button>
-            <h3 className="min-w-36 text-center font-bold capitalize text-white">{monthTitle}</h3>
-            <button
-              type="button"
-              onClick={() => moveCalendar(1)}
-              aria-label="Mes siguiente"
-              className="rounded-full border border-slate-600 px-3 py-2 font-semibold text-white hover:bg-slate-700"
-            >
-              →
-            </button>
+            <h2 className="text-2xl font-bold text-white">Pedidos y fechas de entrega</h2>
           </div>
         </div>
 
         {calendarError && (
           <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-            No se pudo cargar el calendario de entregas: {calendarError}
+            No se pudieron cargar los pedidos: {calendarError}
           </p>
         )}
 
-        <div className="mt-6 grid grid-cols-7 gap-1 sm:gap-2">
-          {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((day) => (
-            <div key={day} className="py-2 text-center text-xs font-bold uppercase text-slate-300">{day}</div>
-          ))}
-          {calendarCells.map((day, index) => {
-            if (day === null) return <div key={`empty-${index}`} aria-hidden="true" />;
-            const dayDate = dateKey(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day));
-            const dayOrders = ordersByDate[dayDate] ?? [];
-            const selected = selectedDate === dayDate;
-            return (
-              <button
-                key={dayDate}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => setSelectedDate(dayDate)}
-                className={`min-h-16 rounded-xl border p-2 text-left transition sm:min-h-20 ${
-                  selected
-                    ? 'calendar-day-selected border-emerald-400 bg-emerald-200'
-                    : 'calendar-day border-slate-300 bg-white hover:border-emerald-400'
-                }`}
-              >
-                <span className="text-sm font-semibold text-white">{day}</span>
-                {dayOrders.length > 0 && (
-                  <span className="calendar-day-orders mt-1 block text-xs font-bold text-emerald-300">
-                    {dayOrders.length} {dayOrders.length === 1 ? 'pedido' : 'pedidos'}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-        {calendarLoading && <p className="mt-4 text-sm text-slate-300">Cargando pedidos del mes...</p>}
-
-        <div className="mt-6 border-t border-slate-700 pt-5">
-          <h3 className="font-bold capitalize text-white">{selectedDateLabel}</h3>
-          {!calendarLoading && selectedDayOrders.length === 0 && (
-            <p className="mt-3 text-sm text-slate-300">No hay pedidos programados para este día.</p>
+        <div className="mt-5 max-h-[28rem] overflow-y-auto">
+          {calendarLoading && <p className="text-sm text-slate-300">Cargando pedidos...</p>}
+          {!calendarLoading && !calendarError && deliveryOrders.length === 0 && (
+            <p className="text-sm text-slate-300">Sin pedidos</p>
           )}
-          {selectedDayOrders.length > 0 && (
-            <ul className="mt-3 space-y-2">
-              {selectedDayOrders.map((order) => (
+          {!calendarLoading && deliveryOrders.length > 0 && (
+            <ul className="space-y-2">
+              {deliveryOrders.map((order) => (
                 <li key={order.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-800 p-3">
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-semibold text-white">{order.delivery_name}</p>
-                    <p className="break-all font-mono text-xs text-slate-300">{order.id}</p>
+                    <p className="mt-1 text-sm text-white">
+                      {new Intl.DateTimeFormat('es-MX', { dateStyle: 'full' }).format(new Date(`${order.delivery_date}T12:00:00`))}
+                    </p>
                   </div>
                   <div className="flex items-center gap-3 text-sm">
                     <span className="font-bold text-emerald-300">
@@ -257,37 +165,36 @@ export default function Dashboard() {
             {
               to: '/admin/inventory',
               title: 'Inventario',
-              description: 'Agregar productos, actualizar precios y stock, y controlar su publicación.',
               action: 'Administrar inventario',
+            },
+            {
+              to: '/admin/bundles',
+              title: 'Paquetes',
+              action: 'Administrar paquetes',
             },
             {
               to: '/admin/orders',
               title: 'Pedidos',
-              description: 'Consultar y gestionar los pedidos de la tienda.',
               action: 'Ver pedidos',
             },
             {
               to: '/admin/users',
               title: 'Usuarios',
-              description: 'Consultar las cuentas registradas en la tienda.',
               action: 'Ver usuarios',
             },
             {
               to: '/admin/rewards',
               title: 'Misiones de recompensas',
-              description: 'Crear y administrar las misiones del programa de recompensas MayCoins.',
               action: 'Administrar recompensas',
             },
             {
               to: '/admin/coupons',
               title: 'Cupones',
-              description: 'Crear códigos promocionales porcentuales y administrar su vigencia.',
               action: 'Administrar cupones',
             },
             {
               to: '/admin/messages',
               title: 'Mensajes',
-              description: 'Enviar avisos generales o mensajes privados a usuarios registrados.',
               action: 'Administrar mensajes',
             },
           ].map((section) => (
@@ -297,8 +204,7 @@ export default function Dashboard() {
               className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
             >
               <h3 className="text-xl font-bold text-slate-900">{section.title}</h3>
-              <p className="mt-2 min-h-12 text-sm leading-6 text-slate-600">{section.description}</p>
-              <span className="mt-5 inline-flex text-sm font-semibold text-emerald-700 group-hover:text-emerald-800">
+              <span className="mt-3 inline-flex text-sm font-semibold text-emerald-700 group-hover:text-emerald-800">
                 {section.action} <span aria-hidden="true" className="ml-2">→</span>
               </span>
             </Link>

@@ -9,8 +9,6 @@ const emptyForm = {
   price: '',
   discount_percent: '0',
   reward_points_cost: '100',
-  brand: '',
-  category: '',
   flavors: [{ id: null, flavor: '', image_url: '', stock: '0', active: true }],
   nicotine: '',
   puffs: '',
@@ -36,7 +34,7 @@ export default function Inventory() {
   useEffect(() => {
     let active = true;
 
-    getProducts({ includeInactive: true })
+    getProducts({ includeInactive: true, includeBundles: false })
       .then((result) => {
         if (active) setProducts(result);
       })
@@ -54,7 +52,7 @@ export default function Inventory() {
 
   const refreshProducts = async () => {
     try {
-      setProducts(await getProducts({ includeInactive: true }));
+      setProducts(await getProducts({ includeInactive: true, includeBundles: false }));
       setError('');
     } catch (loadError) {
       setError(loadError.message);
@@ -111,8 +109,6 @@ export default function Inventory() {
       price: String(product.originalPrice),
       discount_percent: String(product.discount_percent ?? 0),
       reward_points_cost: String(product.reward_points_cost ?? product.rewardPointsCost ?? 100),
-      brand: product.brand ?? '',
-      category: product.category === 'Vape' ? '' : product.category,
       flavors: product.flavors.map((flavor) => ({
         ...flavor,
         stock: String(flavor.stock),
@@ -258,10 +254,6 @@ export default function Inventory() {
               <input name="name" required value={form.name} onChange={updateForm} className={inputClass} />
             </label>
             <label className="block">
-              <span className="mb-2 block text-sm font-semibold text-slate-700">Marca</span>
-              <input name="brand" value={form.brand} onChange={updateForm} className={inputClass} />
-            </label>
-            <label className="block">
               <span className="mb-2 block text-sm font-semibold text-slate-700">Precio *</span>
               <input name="price" type="number" min="0" step="0.01" required value={form.price} onChange={updateForm} className={inputClass} />
             </label>
@@ -282,10 +274,6 @@ export default function Inventory() {
                 className={inputClass}
               />
               <span className="mt-1 block text-xs text-slate-500">Cantidad de MayCoins que se descontará para canjear este producto.</span>
-            </label>
-            <label className="block">
-              <span className="mb-2 block text-sm font-semibold text-slate-700">Categoría</span>
-              <input name="category" value={form.category} onChange={updateForm} className={inputClass} placeholder="Ej. Disposables" />
             </label>
             <label className="block">
               <span className="mb-2 block text-sm font-semibold text-slate-700">Nicotina</span>
@@ -390,7 +378,6 @@ export default function Inventory() {
             <thead className="bg-slate-100 text-slate-700">
               <tr>
                 <th className="p-4">Producto</th>
-                <th className="p-4">Categoría</th>
                 <th className="p-4">Sabores / stock</th>
                 <th className="p-4">Precio</th>
                 <th className="p-4">Estado</th>
@@ -402,9 +389,7 @@ export default function Inventory() {
                 <tr key={product.id} className="border-t border-slate-200">
                   <td className="p-4">
                     <p className="font-semibold text-slate-900">{product.name}</p>
-                    <p className="text-xs text-slate-500">{product.brand || 'Sin marca'}</p>
                   </td>
-                  <td className="p-4">{product.category}</td>
                   <td className="p-4">
                     <div className="space-y-1">
                       {product.flavors.map((flavor) => (

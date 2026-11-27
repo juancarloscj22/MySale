@@ -189,8 +189,7 @@ export default function Rewards() {
         <div className="flex flex-1 items-center justify-between gap-3 rounded-2xl bg-transparent p-3 sm:gap-5 sm:p-6">
           <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 sm:text-sm">Recompensas</p>
-              <h1 className="mt-2 text-2xl font-black leading-tight text-slate-900 sm:text-4xl">Tu saldo de MayCoins</h1>
+              <h1 className="text-2xl font-black leading-tight text-slate-900 sm:text-4xl">Tu saldo de MayCoins</h1>
             </div>
             <div className="w-fit shrink-0 rounded-full bg-slate-900 px-4 py-2 text-xl font-black text-amber-300 sm:px-5 sm:py-3 sm:text-2xl">
               <MayCoinAmount amount={points} iconClassName="h-6 w-6 sm:h-7 sm:w-7" />
@@ -215,7 +214,6 @@ export default function Rewards() {
       )}
 
       <section className="mb-8">
-        <h2 className="mb-4 text-2xl font-black text-[#f0abfc]">Productos canjeados</h2>
         {loadingProductRedemptions && (
           <p role="status" className="text-sm text-slate-600">Cargando tus productos canjeados...</p>
         )}
@@ -223,9 +221,6 @@ export default function Rewards() {
           <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">
             No se pudo cargar tu historial de canjes: {redemptionsError}
           </p>
-        )}
-        {!loadingProductRedemptions && !redemptionsError && productRedemptions.length === 0 && (
-          <p className="text-sm text-slate-600">Aún no has canjeado productos.</p>
         )}
         {productRedemptions.length > 0 && (
           <div className="flex items-center gap-2">
@@ -310,7 +305,6 @@ export default function Rewards() {
         !missions.some((mission) => mission.id === reward.mission_id && mission.active)
       )) && (
         <section className="mb-8">
-          <h2 className="mb-4 text-2xl font-black text-slate-900">Recompensas de misiones anteriores</h2>
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {purchaseRewards
               .filter((reward) => !missions.some(

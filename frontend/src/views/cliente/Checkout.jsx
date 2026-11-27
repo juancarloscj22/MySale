@@ -272,7 +272,17 @@ export default function Checkout() {
                 <img src={item.flavor_image_url || item.image} alt={`${item.name}${item.flavor ? ` - ${item.flavor}` : ''}`} className="h-24 w-24 rounded-xl object-cover" />
                 <div className="min-w-32 flex-1">
                   <h2 className="text-lg font-bold text-slate-900">{item.name}</h2>
-                  <p className="text-sm text-slate-500">Sabor: {item.flavor || 'Pendiente de seleccionar'}</p>
+                  {item.is_bundle ? (
+                    <ul className="mt-1 space-y-1 text-sm text-slate-500">
+                      {item.bundleComponents.map((component) => (
+                        <li key={component.flavor_id}>
+                          {component.product_name} · {component.flavor} × {component.quantity}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-slate-500">Sabor: {item.flavor || 'Pendiente de seleccionar'}</p>
+                  )}
                   {item.reward_redemption_id ? (
                     <p className="mt-2 text-sm font-semibold text-emerald-700">
                       Canjeado por {Number(item.reward_points_spent).toLocaleString('es-MX')} MayCoins
