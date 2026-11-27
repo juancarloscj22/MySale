@@ -7,6 +7,7 @@ import RewardMissionManager from './components/RewardMissionManager';
 import { CartProvider } from './context/CartContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { StoreSettingsProvider } from './context/StoreSettingsProvider.jsx';
+import ParticleField from './components/ParticleField';
 import { useStoreSettings } from './context/useStoreSettings';
 import ProtectedRoute from './routes/ProtectedRoute';
 import AdminRoute from './routes/AdminRoute';
@@ -34,7 +35,7 @@ function StorefrontColorTheme({ children }) {
 }
 
 function Storefront() {
-  const { backgroundImageUrl, buttonBackgroundImageUrl } = useStoreSettings();
+  const { buttonBackgroundImageUrl } = useStoreSettings();
   const { pathname } = useLocation();
   const whiteOutsidePanels =
     pathname === '/mi-cuenta' ||
@@ -72,21 +73,16 @@ function Storefront() {
 
   return (
     <div
-      className="relative isolate min-h-screen bg-slate-50 text-slate-900"
+      className="transparent-panels relative isolate min-h-screen bg-black text-slate-900"
       data-store-button-background={buttonBackgroundImageUrl ? 'enabled' : undefined}
       style={{
-        ...(backgroundImageUrl ? {
-          backgroundImage: `url("${backgroundImageUrl}")`,
-          backgroundAttachment: 'fixed',
-          backgroundPosition: 'center',
-          backgroundSize: 'cover',
-        } : {}),
         ...(buttonBackgroundImageUrl ? {
           '--store-button-background-image': `url("${buttonBackgroundImageUrl}")`,
         } : {}),
       }}
     >
-      <div className="halloween-glow-layer" aria-hidden="true" />
+      <ParticleField className="z-20" />
+      <div className="nebula-layer" aria-hidden="true" />
       <div className="relative z-10 flex min-h-screen flex-col">
         <Navbar />
         <StoreBanner />

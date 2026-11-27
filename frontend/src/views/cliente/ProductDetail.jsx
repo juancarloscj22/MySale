@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useCart } from '../../context/useCart';
 import RewardRedeemButton from '../../components/RewardRedeemButton';
 import QuantitySelector from '../../components/QuantitySelector';
+import ProductMedia from '../../components/ProductMedia';
 import { useOrderAcceptance } from '../../hooks/useOrderAcceptance';
 import { getProductById } from '../../services/products';
 
@@ -63,10 +64,11 @@ export default function ProductDetail() {
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="grid gap-10 lg:grid-cols-2">
         <div className="product-detail-image overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
-          <img
+          <ProductMedia
             src={selectedFlavor?.image_url || product.image}
             alt={selectedFlavor ? `${product.name} - ${selectedFlavor.flavor}` : product.name}
-            className="h-full w-full object-cover"
+            interactive
+            className="h-full min-h-[22rem] w-full object-cover"
           />
         </div>
 

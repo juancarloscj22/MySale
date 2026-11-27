@@ -1,38 +1,33 @@
-.halloween-glow-layer {
+.nebula-layer {
   position: fixed;
   z-index: 0;
   inset: -30%;
   pointer-events: none;
-  opacity: 0.52;
+  opacity: 0.82;
   background:
-    radial-gradient(ellipse at 18% 28%, rgb(249 115 22 / 16%), transparent 32%),
-    radial-gradient(ellipse at 78% 36%, rgb(124 58 237 / 13%), transparent 34%),
-    radial-gradient(ellipse at 48% 82%, rgb(234 88 12 / 9%), transparent 38%);
+    radial-gradient(ellipse at 18% 28%, rgb(0 255 90 / 30%), transparent 34%),
+    radial-gradient(ellipse at 78% 36%, rgb(35 205 72 / 24%), transparent 36%),
+    radial-gradient(ellipse at 48% 82%, rgb(0 220 70 / 20%), transparent 40%),
+    radial-gradient(ellipse at 55% 52%, rgb(0 120 40 / 12%), transparent 48%);
+  filter: blur(24px) saturate(1.35);
   transform: translate3d(0, 0, 0);
-  animation: halloween-glow-drift 34s ease-in-out infinite alternate;
+  animation: nebula-drift 14s ease-in-out infinite alternate;
   will-change: transform;
 }
 
-@keyframes halloween-glow-drift {
+@keyframes nebula-drift {
   from {
-    transform: translate3d(-1.5%, -1%, 0) scale(1);
+    transform: translate3d(-3%, -2%, 0) scale(1) rotate(-2deg);
   }
   to {
-    transform: translate3d(1.5%, 1%, 0) scale(1.035);
+    transform: translate3d(3%, 2%, 0) scale(1.08) rotate(2deg);
   }
 }
 
 @media (max-width: 640px) {
-  .halloween-glow-layer {
-    opacity: 0.34;
-    animation-duration: 42s;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .halloween-glow-layer {
-    animation: none;
-    will-change: auto;
+  .nebula-layer {
+    opacity: 0.68;
+    animation-duration: 18s;
   }
 }
 
@@ -63,10 +58,7 @@
 }
 
 .catalog-intro .catalog-headline {
-  text-shadow:
-    0 -2px 0 rgb(255 255 255 / 85%),
-    0 2px 0 rgb(15 23 42 / 35%),
-    2px 4px 5px rgb(15 23 42 / 35%) !important;
+  text-shadow: 0 2px 6px rgb(15 23 42 / 14%) !important;
 }
 
 .catalog-page,
@@ -86,27 +78,18 @@
 }
 
 .product-detail-flavor {
-  border: 2px solid #39e639 !important;
-  box-shadow:
-    inset 4px 4px 7px rgb(255 255 255 / 90%),
-    inset -4px -4px 7px rgb(15 23 42 / 30%),
-    3px 5px 9px rgb(15 23 42 / 35%);
+  border: 0 !important;
+  box-shadow: 0 6px 18px -4px rgb(15 23 42 / 12%), 0 2px 6px -1px rgb(15 23 42 / 6%);
 }
 
 .product-detail-action {
-  border: 2px solid #39e639 !important;
-  box-shadow:
-    inset 3px 3px 5px rgb(255 255 255 / 60%),
-    inset -3px -3px 5px rgb(0 0 0 / 35%),
-    3px 5px 8px rgb(15 23 42 / 42%);
+  border: 0 !important;
+  box-shadow: 0 10px 24px -6px rgb(15 23 42 / 22%), 0 4px 10px -2px rgb(15 23 42 / 10%);
 }
 
 .product-detail-image {
-  border-color: #39e639 !important;
-  box-shadow:
-    inset 5px 5px 10px rgb(255 255 255 / 85%),
-    inset -5px -5px 10px rgb(15 23 42 / 34%),
-    4px 7px 14px rgb(15 23 42 / 42%);
+  border: 0 !important;
+  box-shadow: 0 18px 38px -10px rgb(15 23 42 / 20%), 0 6px 14px -4px rgb(15 23 42 / 8%);
 }
 
 .developer-section button:not(.order-acceptance-toggle) {
@@ -140,10 +123,7 @@
 }
 
 .storefront-color-theme .storefront-product-card .product-tag {
-  text-shadow:
-    0 -1px 0 rgb(255 255 255 / 90%),
-    0 1px 0 rgb(15 23 42 / 35%),
-    1px 2px 3px rgb(15 23 42 / 35%) !important;
+  text-shadow: none !important;
 }
 
 .storefront-color-theme .storefront-product-card :is(.product-brand, .product-meta, .product-price, .product-original-price, .product-discount-tag, label > span) {
@@ -157,44 +137,39 @@
 }
 
 .storefront-color-theme .storefront-product-card {
-  border-color: #39e639 !important;
-  box-shadow:
-    inset 4px 4px 7px rgb(255 255 255 / 88%),
-    inset -4px -4px 7px rgb(15 23 42 / 28%),
-    3px 5px 10px rgb(15 23 42 / 36%);
+  border: 0 !important;
+  box-shadow: 0 12px 30px -6px rgb(15 23 42 / 18%), 0 4px 10px -2px rgb(15 23 42 / 8%);
+}
+
+.storefront-color-theme .storefront-product-card:hover {
+  box-shadow: 0 20px 40px -8px rgb(15 23 42 / 26%), 0 8px 16px -4px rgb(15 23 42 / 12%);
 }
 
 .storefront-color-theme .storefront-product-card button {
-  border: 2px solid #39e639 !important;
-  box-shadow:
-    inset 3px 3px 5px rgb(255 255 255 / 45%),
-    inset -3px -3px 5px rgb(0 0 0 / 35%),
-    3px 4px 7px rgb(15 23 42 / 38%);
+  border: 0 !important;
+  box-shadow: 0 6px 16px -3px rgb(15 23 42 / 20%);
 }
 
 .storefront-color-theme .storefront-product-card .flavor-select {
-  border-color: #39e639 !important;
-  box-shadow:
-    inset 3px 3px 6px rgb(15 23 42 / 16%),
-    inset -3px -3px 5px rgb(255 255 255 / 90%),
-    2px 4px 7px rgb(15 23 42 / 28%);
+  border: 0 !important;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 8%);
 }
 
 .storefront-product-card .product-name {
-  font-size: clamp(2.5rem, 4vw, 3.25rem);
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
 }
 
 .storefront-product-card .product-brand {
-  font-size: calc(3.75rem - 2pt);
+  font-size: 0.7rem;
 }
 
 .storefront-product-card .product-price {
-  font-size: clamp(2.4rem, 3.6vw, 4rem);
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
 }
 
 @media (min-width: 640px) {
   .storefront-product-card .product-brand {
-    font-size: calc(4.5rem - 2pt);
+    font-size: 0.8125rem;
   }
 }
 
@@ -222,24 +197,18 @@
 }
 
 .store-name {
-  font-size: clamp(1.5rem, 2.5vw, 2rem);
-  font-weight: 900;
-  letter-spacing: 0.035em;
-  text-shadow:
-    0 -1px 0 rgb(255 255 255 / 55%),
-    0 1px 0 rgb(0 0 0 / 35%),
-    1px 2px 2px rgb(0 0 0 / 45%) !important;
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 6px rgb(15 23 42 / 25%) !important;
 }
 
 .store-logo {
   flex: none;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
-  border: 3px solid #39e639;
-  box-shadow:
-    inset 4px 4px 6px rgb(255 255 255 / 90%),
-    inset -4px -4px 6px rgb(0 0 0 / 35%),
-    3px 5px 9px rgb(0 0 0 / 45%);
+  border: 0;
+  box-shadow: 0 8px 20px -4px rgb(15 23 42 / 25%), 0 2px 6px -1px rgb(15 23 42 / 10%);
 }
 
 .footer-policy-button,
@@ -248,16 +217,27 @@
   background-image: none !important;
 }
 
-.navbar-cart-button {
-  box-shadow:
-    inset 4px 4px 6px rgb(255 255 255 / 30%),
-    inset -4px -4px 6px rgb(0 0 0 / 42%),
-    3px 5px 9px rgb(15 23 42 / 42%) !important;
+.navbar-cart-button,
+.navbar-cart-button span {
+  background-color: #14532d !important;
+  background-image: none !important;
+  color: #fff !important;
+  box-shadow: 0 6px 16px -4px rgb(15 23 42 / 26%), 0 2px 6px -1px rgb(15 23 42 / 12%) !important;
 }
 
-.navbar-message-button {
-  color: #000 !important;
+.navbar-message-button,
+.navbar-message-button * {
+  background-color: #14532d !important;
+  background-image: none !important;
+  color: #fff !important;
   text-shadow: none !important;
+}
+
+.mobile-menu-toggle,
+.mobile-menu-toggle * {
+  background-color: #14532d !important;
+  background-image: none !important;
+  color: #fff !important;
 }
 
 .message-submit-button,
@@ -275,11 +255,8 @@
 }
 
 .navbar-cart-count {
-  border: 2px solid #39e639;
-  box-shadow:
-    inset 2px 2px 4px rgb(255 255 255 / 75%),
-    inset -2px -2px 4px rgb(15 23 42 / 34%),
-    2px 3px 6px rgb(15 23 42 / 36%) !important;
+  border: 1px solid rgb(255 255 255 / 35%);
+  box-shadow: 0 2px 6px rgb(15 23 42 / 22%) !important;
 }
 
 main.white-outside-panels :is(h1, h2, h3, h4, p, span, a, label, li, strong, small, legend):not([class*="bg-"]):not(:where([class*="bg-"] *)),
@@ -334,30 +311,31 @@ header > div > a:first-child span,
 header > div > a[href="/checkout"],
 header > div > a[href="/checkout"] span {
   color: #fff !important;
-  text-shadow:
-    0 -1px 0 rgb(255 255 255 / 45%),
-    0 1px 0 rgb(0 0 0 / 45%),
-    1px 2px 2px rgb(0 0 0 / 55%);
+  text-shadow: 0 1px 3px rgb(15 23 42 / 35%);
 }
 
 header.storefront-color-theme nav a,
 header.storefront-color-theme nav button,
 header.storefront-color-theme > div > a:first-child,
 header.storefront-color-theme > div > a:first-child span {
-  text-shadow:
-    0 -1px 0 rgb(255 255 255 / 65%),
-    0 1px 0 rgb(0 0 0 / 65%),
-    1px 2px 3px rgb(0 0 0 / 70%) !important;
+  text-shadow: 0 1px 4px rgb(15 23 42 / 45%) !important;
 }
 
-header button,
+header button {
+  color: #000 !important;
+  text-shadow: none !important;
+}
+
 header > div > a[href="/checkout"],
 header > div > a[href="/checkout"] span {
-  color: #000 !important;
-  text-shadow:
-    0 -1px 0 rgb(255 255 255 / 45%),
-    0 1px 0 rgb(0 0 0 / 35%),
-    1px 2px 2px rgb(0 0 0 / 35%) !important;
+  color: #fff !important;
+  text-shadow: none !important;
+}
+
+header .mobile-menu-toggle,
+header .mobile-menu-toggle span {
+  color: #fff !important;
+  text-shadow: none !important;
 }
 
 header .sign-out-button {
@@ -384,24 +362,21 @@ header .sign-out-button {
   background-color: #cbd5e1 !important;
 }
 
+:is([class*="border"]) {
+  border-width: 0 !important;
+}
+
+:is([class*="rounded-"]):not(.store-logo) {
+  border-radius: 0 !important;
+}
+
 :is([class*="rounded-"][class*="border"]) {
-  border: 2px solid #39e639 !important;
-  box-shadow:
-    inset 4px 4px 7px rgb(255 255 255 / 82%),
-    inset -4px -4px 7px rgb(15 23 42 / 32%),
-    3px 5px 10px rgb(15 23 42 / 38%) !important;
+  box-shadow: 0 8px 24px -6px rgb(15 23 42 / 12%), 0 2px 6px -1px rgb(15 23 42 / 6%);
 }
 
 .maycoin-icon-frame.maycoin-icon-frame {
   border: 0 !important;
-  box-shadow:
-    inset 3px 3px 4px rgb(255 255 255 / 90%),
-    inset -3px -3px 4px rgb(15 23 42 / 28%) !important;
-}
-
-.storefront-product-card .quantity-decrease.quantity-decrease,
-.product-detail-copy .quantity-decrease.quantity-decrease {
-  border: 2px solid #ef4444 !important;
+  box-shadow: 0 4px 10px rgb(15 23 42 / 14%) !important;
 }
 
 .quantity-decrease.quantity-decrease > span {
@@ -413,9 +388,7 @@ header .sign-out-button {
 }
 
 .rewards-balance-image-frame {
-  box-shadow:
-    inset 5px 5px 7px rgb(255 255 255 / 94%),
-    inset -5px -5px 7px rgb(15 23 42 / 36%);
+  box-shadow: 0 10px 26px -6px rgb(15 23 42 / 18%), 0 4px 10px -2px rgb(15 23 42 / 8%);
 }
 
 .checkout-quantity-decrease.checkout-quantity-decrease {
@@ -432,4 +405,29 @@ header .sign-out-button {
 
 .storefront-product-card .product-name {
   color: #fff !important;
+}
+
+#root > .transparent-panels {
+  color-scheme: dark;
+  background-color: #000 !important;
+  background-image: none !important;
+  color: #fff !important;
+}
+
+#root > .transparent-panels *:not(.nebula-layer),
+#root > .transparent-panels *:not(.nebula-layer)::before,
+#root > .transparent-panels *:not(.nebula-layer)::after {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: #fff !important;
+  text-shadow: none !important;
+}
+
+#root > .transparent-panels .message-inbox-panel {
+  background-color: #000 !important;
+  background-image: none !important;
+}
+
+#root > .transparent-panels :is(input, textarea)::placeholder {
+  color: rgb(255 255 255 / 70%) !important;
 }

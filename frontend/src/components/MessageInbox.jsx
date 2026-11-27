@@ -134,7 +134,7 @@ export default function MessageInbox({ userId, navbarBackgroundImageUrl, onNavig
         <section
           role="dialog"
           aria-label="Bandeja de mensajes"
-          className="fixed left-2 right-2 top-36 z-[60] mx-auto max-h-[calc(100dvh-10rem)] w-auto max-w-md overflow-x-hidden overflow-y-auto rounded-2xl border border-slate-200 bg-transparent p-4 text-white shadow-2xl sm:p-5 md:absolute md:left-auto md:right-0 md:top-full md:mx-0 md:max-h-[min(70vh,36rem)] md:w-[calc(100vw-1rem)]"
+          className="message-inbox-panel fixed left-2 right-2 top-36 z-[60] mx-auto max-h-[calc(100dvh-10rem)] w-auto max-w-md overflow-x-hidden overflow-y-auto rounded-2xl border border-slate-200 bg-transparent p-4 text-white shadow-2xl sm:p-5 md:absolute md:left-auto md:right-0 md:top-full md:mx-0 md:max-h-[min(70vh,36rem)] md:w-[calc(100vw-1rem)]"
           style={navbarBackgroundImageUrl ? {
             backgroundImage: `url("${navbarBackgroundImageUrl}")`,
             backgroundPosition: 'center',

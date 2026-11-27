@@ -81,7 +81,7 @@ export default function Footer() {
     : '';
 
   return (
-    <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">
+    <footer className="border-t border-slate-800 bg-black text-slate-300">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
         <div className="flex items-center gap-3">
           {logoUrl && (
@@ -102,7 +102,7 @@ export default function Footer() {
               key={policy.id}
               type="button"
               onClick={() => setActivePolicy(policy)}
-              className="footer-policy-button border-0 bg-slate-950 p-0 text-slate-300 underline-offset-4 hover:bg-slate-950 hover:text-white hover:underline"
+              className="footer-policy-button border-0 bg-black p-0 text-slate-300 underline-offset-4 hover:bg-black hover:text-white hover:underline"
             >
               {policy.label}
             </button>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import '@google/model-viewer';
 import { useStoreSettings } from '../../context/useStoreSettings';
 import { supabase } from '../../lib/supabaseClient';
 
@@ -7,11 +8,11 @@ const initialSettings = {
   store_name: '',
   logo_url: '',
   banner_url: '',
-  background_image_url: '',
   product_card_background_image_url: '',
   navbar_background_image_url: '',
   button_background_image_url: '',
   rewards_balance_image_url: '',
+  home_model_url: '',
   whatsapp_message: '',
   currency_code: '',
   shipping_fee: '',
@@ -38,7 +39,6 @@ export default function ConfigSettings() {
   const [message, setMessage] = useState('');
   const [logoPreviewError, setLogoPreviewError] = useState(false);
   const [bannerPreviewError, setBannerPreviewError] = useState(false);
-  const [backgroundPreviewError, setBackgroundPreviewError] = useState(false);
   const [cardBackgroundPreviewError, setCardBackgroundPreviewError] = useState(false);
   const [navbarBackgroundPreviewError, setNavbarBackgroundPreviewError] = useState(false);
   const [buttonBackgroundPreviewError, setButtonBackgroundPreviewError] = useState(false);
@@ -49,7 +49,7 @@ export default function ConfigSettings() {
 
     supabase
       .from('site_settings')
-      .select('whatsapp_number, store_name, logo_url, banner_url, background_image_url, product_card_background_image_url, navbar_background_image_url, button_background_image_url, rewards_balance_image_url, whatsapp_message, currency_code, shipping_fee')
+      .select('whatsapp_number, store_name, logo_url, banner_url, product_card_background_image_url, navbar_background_image_url, button_background_image_url, rewards_balance_image_url, home_model_url, whatsapp_message, currency_code, shipping_fee')
       .eq('id', true)
       .single()
       .then(({ data, error: loadError }) => {
@@ -63,11 +63,11 @@ export default function ConfigSettings() {
           store_name: data.store_name ?? '',
           logo_url: data.logo_url ?? '',
           banner_url: data.banner_url ?? '',
-          background_image_url: data.background_image_url ?? '',
           product_card_background_image_url: data.product_card_background_image_url ?? '',
           navbar_background_image_url: data.navbar_background_image_url ?? '',
           button_background_image_url: data.button_background_image_url ?? '',
           rewards_balance_image_url: data.rewards_balance_image_url ?? '',
+          home_model_url: data.home_model_url ?? '',
           whatsapp_message: data.whatsapp_message ?? '',
           currency_code: data.currency_code ?? 'MXN',
           shipping_fee: String(data.shipping_fee ?? 5),
@@ -90,7 +90,6 @@ export default function ConfigSettings() {
     setSettings((current) => ({ ...current, [name]: value }));
     if (name === 'logo_url') setLogoPreviewError(false);
     if (name === 'banner_url') setBannerPreviewError(false);
-    if (name === 'background_image_url') setBackgroundPreviewError(false);
     if (name === 'product_card_background_image_url') setCardBackgroundPreviewError(false);
     if (name === 'navbar_background_image_url') setNavbarBackgroundPreviewError(false);
     if (name === 'button_background_image_url') setButtonBackgroundPreviewError(false);
@@ -111,15 +110,15 @@ export default function ConfigSettings() {
     }
     const imageUrls = [
       settings.banner_url,
-      settings.background_image_url,
       settings.product_card_background_image_url,
       settings.navbar_background_image_url,
       settings.button_background_image_url,
       settings.rewards_balance_image_url,
+      settings.home_model_url,
     ];
     if (imageUrls.some((url) => !isHttpUrl(url))) {
       setSaving(false);
-      setError('Las imágenes del banner y los fondos deben usar una URL pública HTTP o HTTPS válida.');
+      setError('Las URLs del banner, fondos y modelo 3D deben usar una URL pública HTTP o HTTPS válida.');
       return;
     }
     const { data, error: saveError } = await supabase
@@ -129,11 +128,11 @@ export default function ConfigSettings() {
         store_name: settings.store_name.trim(),
         logo_url: settings.logo_url.trim() || null,
         banner_url: settings.banner_url.trim() || null,
-        background_image_url: settings.background_image_url.trim() || null,
         product_card_background_image_url: settings.product_card_background_image_url.trim() || null,
         navbar_background_image_url: settings.navbar_background_image_url.trim() || null,
         button_background_image_url: settings.button_background_image_url.trim() || null,
         rewards_balance_image_url: settings.rewards_balance_image_url.trim() || null,
+        home_model_url: settings.home_model_url.trim() || null,
         whatsapp_message: settings.whatsapp_message.trim() || null,
         currency_code: settings.currency_code.trim().toUpperCase(),
         shipping_fee: shippingFee,
@@ -201,33 +200,6 @@ export default function ConfigSettings() {
                     alt="Vista previa del banner"
                     onError={() => setBannerPreviewError(true)}
                     className="aspect-[6/1] w-full object-cover"
-                  />
-                )}
-              </div>
-            )}
-          </label>
-          <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-slate-700">URL de imagen de fondo</span>
-            <input
-              name="background_image_url"
-              type="url"
-              maxLength={2048}
-              value={settings.background_image_url}
-              onChange={updateSetting}
-              className={inputClass}
-              placeholder="https://"
-            />
-            <span className="mt-1 block text-xs text-slate-500">Se muestra detrás del contenido con una capa clara para conservar la legibilidad.</span>
-            {settings.background_image_url && (
-              <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                {backgroundPreviewError ? (
-                  <p role="alert" className="p-3 text-sm text-red-700">No se pudo cargar la imagen de fondo.</p>
-                ) : (
-                  <img
-                    src={settings.background_image_url}
-                    alt="Vista previa del fondo"
-                    onError={() => setBackgroundPreviewError(true)}
-                    className="h-28 w-full object-cover"
                   />
                 )}
               </div>
@@ -338,6 +310,34 @@ export default function ConfigSettings() {
                     className="h-full w-full object-cover"
                   />
                 )}
+              </div>
+            )}
+          </label>
+          <label className="block">
+            <span className="mb-2 block text-sm font-semibold text-slate-700">URL del modelo 3D de Inicio (.glb / .gltf)</span>
+            <input
+              name="home_model_url"
+              type="url"
+              maxLength={2048}
+              value={settings.home_model_url}
+              onChange={updateSetting}
+              className={inputClass}
+              placeholder="https://.../modelo.glb"
+            />
+            <span className="mt-1 block text-xs text-slate-500">Se muestra en el escenario 3D de la pestaña Inicio con rotación lenta e iluminación de estudio.</span>
+            {settings.home_model_url && (
+              <div className="mt-3 h-40 overflow-hidden bg-slate-950">
+                <model-viewer
+                  src={settings.home_model_url}
+                  alt="Vista previa del modelo 3D de Inicio"
+                  auto-rotate
+                  rotation-per-second="12deg"
+                  camera-controls
+                  environment-image="neutral"
+                  exposure="1.15"
+                  shadow-intensity="1.2"
+                  style={{ width: '100%', height: '100%', backgroundColor: 'transparent' }}
+                />
               </div>
             )}
           </label>

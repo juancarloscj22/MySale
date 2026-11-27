@@ -70,7 +70,7 @@ export default function Navbar() {
             <img
               src={logoUrl}
               alt=""
-              className="store-logo aspect-square h-16 w-16 shrink-0 rounded-full bg-white object-contain p-1 sm:h-[120px] sm:w-[120px]"
+              className="store-logo aspect-square h-11 w-11 shrink-0 rounded-full bg-white object-contain p-1 sm:h-14 sm:w-14"
             />
           ) : (
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500 text-sm font-bold text-slate-900">
@@ -124,7 +124,7 @@ export default function Navbar() {
         <NavLink
           to="/checkout"
           onClick={() => setMobileMenuOpen(false)}
-          className="navbar-cart-button inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-2 text-base font-semibold text-white shadow-sm transition hover:bg-slate-700 sm:px-4"
+          className="navbar-cart-button inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-700 bg-[#14532d] px-3 py-2 text-base font-semibold text-white shadow-sm transition hover:bg-[#166534] sm:px-4"
         >
           Carrito
           <span className="navbar-cart-count rounded-full bg-emerald-500 px-2 py-0.5 text-sm font-semibold text-slate-900">
@@ -138,14 +138,28 @@ export default function Navbar() {
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-navigation"
           onClick={() => setMobileMenuOpen((open) => !open)}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 md:hidden"
+          className="mobile-menu-toggle inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-[#14532d] text-slate-900 hover:bg-[#166534] md:hidden"
         >
-          <span aria-hidden="true" className="text-xl leading-none">{mobileMenuOpen ? '×' : '☰'}</span>
+          <span
+            aria-hidden="true"
+            className={`text-xl leading-none transition-transform duration-200 ${mobileMenuOpen ? 'rotate-90' : 'rotate-0'}`}
+          >
+            {mobileMenuOpen ? '×' : '☰'}
+          </span>
         </button>
       </div>
-      {mobileMenuOpen && (
-        <nav id="mobile-navigation" aria-label="Navegación móvil" className="border-t border-slate-700 bg-slate-950 px-4 py-3 md:hidden">
-          <div className="mx-auto flex max-w-7xl flex-col">
+      <nav
+        id="mobile-navigation"
+        aria-label="Navegación móvil"
+        aria-hidden={!mobileMenuOpen}
+        className={`grid overflow-hidden transition-all duration-300 ease-out md:hidden ${
+          mobileMenuOpen
+            ? 'grid-rows-[1fr] border-t border-slate-700 bg-slate-950 opacity-100'
+            : 'pointer-events-none grid-rows-[0fr] border-t-0 opacity-0'
+        }`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="mx-auto flex max-w-7xl flex-col px-4 py-3">
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -157,7 +171,7 @@ export default function Navbar() {
                 }}
                 className={({ isActive }) =>
                   `flex items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                    isActive ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50'
+                    isActive ? 'bg-[#228B22] text-emerald-700' : 'text-slate-700 hover:bg-[#228B22]'
                   }`
                 }
               >
@@ -181,14 +195,14 @@ export default function Navbar() {
               <NavLink
                 to="/auth"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-[#228B22]"
               >
                 Acceso
               </NavLink>
             )}
           </div>
-        </nav>
-      )}
+        </div>
+      </nav>
       {signOutError && <p role="alert" className="px-4 pb-2 text-center text-sm text-red-700">{signOutError}</p>}
     </header>
   );

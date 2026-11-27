@@ -8,11 +8,11 @@ const defaults = {
   whatsappNumber: '',
   logoUrl: '',
   bannerUrl: '',
-  backgroundImageUrl: '',
   productCardBackgroundImageUrl: '',
   navbarBackgroundImageUrl: '',
   buttonBackgroundImageUrl: '',
   rewardsBalanceImageUrl: '',
+  homeModelUrl: '',
 };
 
 export function StoreSettingsProvider({ children }) {
@@ -22,7 +22,7 @@ export function StoreSettingsProvider({ children }) {
     const { data, error } = await supabase
       .from('site_settings')
       .select(
-        'store_name, whatsapp_number, currency_code, logo_url, banner_url, background_image_url, product_card_background_image_url, navbar_background_image_url, button_background_image_url, rewards_balance_image_url',
+        'store_name, whatsapp_number, currency_code, logo_url, banner_url, product_card_background_image_url, navbar_background_image_url, button_background_image_url, rewards_balance_image_url, home_model_url',
       )
       .eq('id', true)
       .single();
@@ -35,11 +35,11 @@ export function StoreSettingsProvider({ children }) {
       whatsappNumber: data.whatsapp_number?.trim() || '',
       logoUrl: data.logo_url?.trim() || '',
       bannerUrl: data.banner_url?.trim() || '',
-      backgroundImageUrl: data.background_image_url?.trim() || '',
       productCardBackgroundImageUrl: data.product_card_background_image_url?.trim() || '',
       navbarBackgroundImageUrl: data.navbar_background_image_url?.trim() || '',
       buttonBackgroundImageUrl: data.button_background_image_url?.trim() || '',
       rewardsBalanceImageUrl: data.rewards_balance_image_url?.trim() || '',
+      homeModelUrl: data.home_model_url?.trim() || '',
     });
   }, []);
 
