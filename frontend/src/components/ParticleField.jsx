@@ -13,16 +13,16 @@ export default function ParticleField({ className = '' }) {
     if (!ctx) return undefined;
 
     const particleSprite = document.createElement('canvas');
-    particleSprite.width = 32;
-    particleSprite.height = 32;
+    particleSprite.width = 64;
+    particleSprite.height = 64;
     const spriteCtx = particleSprite.getContext('2d');
     if (spriteCtx) {
-      const gradient = spriteCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
+      const gradient = spriteCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
       gradient.addColorStop(0, `rgba(${PARTICLE_COLOR}, 0.95)`);
       gradient.addColorStop(0.2, `rgba(${PARTICLE_COLOR}, 0.5)`);
       gradient.addColorStop(1, `rgba(${PARTICLE_COLOR}, 0)`);
       spriteCtx.fillStyle = gradient;
-      spriteCtx.fillRect(0, 0, 32, 32);
+      spriteCtx.fillRect(0, 0, 64, 64);
     }
 
     let animationId = 0;
@@ -44,7 +44,7 @@ export default function ParticleField({ className = '' }) {
         y: Math.random() * height,
         vx: (Math.random() - 0.5) * 0.6,
         vy: (Math.random() - 0.5) * 0.6,
-        radius: Math.random() * 0.22 + 0.1,
+        radius: Math.random() * 0.28 + 0.2,
         alpha: Math.random() * 0.5 + 0.35,
         life: maxLife,
         maxLife,
@@ -70,7 +70,7 @@ export default function ParticleField({ className = '' }) {
       if (!rect.width || !rect.height) return;
 
       const isMobile = rect.width < 640;
-      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
       const previousWidth = width;
       const previousHeight = height;
       width = rect.width;
@@ -81,7 +81,7 @@ export default function ParticleField({ className = '' }) {
       if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = isMobile ? 240 : 400;
+      const count = isMobile ? 120 : 400;
       mobileViewport = isMobile;
       if (!mobileViewport) scrollDrift = 0;
       if (previousWidth && previousHeight) {

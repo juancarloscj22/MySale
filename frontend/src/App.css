@@ -1,7 +1,7 @@
 .nebula-layer {
   position: fixed;
   z-index: 0;
-  inset: -20%;
+  inset: -12%;
   pointer-events: none;
   --nebula-opacity: 0.82;
   opacity: var(--nebula-opacity);
@@ -40,7 +40,7 @@
 @media (max-width: 640px) {
   .nebula-layer {
     --nebula-opacity: 0.68;
-    filter: blur(12px) saturate(1.2);
+    filter: blur(6px) saturate(1.2);
     animation-duration: 28s, 24s;
   }
 }

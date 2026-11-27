@@ -121,7 +121,7 @@ export default function Footer() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="policy-title"
-            className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-300 bg-white p-6 text-slate-900 shadow-2xl sm:p-8"
+            className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-300 bg-white/75 p-6 text-slate-900 shadow-2xl backdrop-blur sm:p-8"
           >
             <div className="flex items-start justify-between gap-4">
               <h2 id="policy-title" className="text-2xl font-bold">{activePolicy.title}</h2>
