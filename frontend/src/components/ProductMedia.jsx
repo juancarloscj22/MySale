@@ -1,4 +1,16 @@
-import '@google/model-viewer';
+import { useEffect } from 'react';
+
+let modelViewerLoadPromise;
+
+const loadModelViewer = () => {
+  if (!modelViewerLoadPromise) {
+    modelViewerLoadPromise = import('@google/model-viewer').catch((error) => {
+      modelViewerLoadPromise = undefined;
+      console.error('No se pudo cargar el visor de modelos 3D.', error);
+    });
+  }
+  return modelViewerLoadPromise;
+};
 
 const is3DModelUrl = (url) => {
   if (!url || typeof url !== 'string') return false;
@@ -17,7 +29,13 @@ export default function ProductMedia({
   interactive = true,
   poster,
 }) {
-  if (is3DModelUrl(src)) {
+  const is3DModel = is3DModelUrl(src);
+
+  useEffect(() => {
+    if (is3DModel) void loadModelViewer();
+  }, [is3DModel]);
+
+  if (is3DModel) {
     return (
       <model-viewer
         src={src}
@@ -34,5 +52,13 @@ export default function ProductMedia({
     );
   }
 
-  return <img src={src} alt={alt} className={className} />;
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      loading={interactive ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  );
 }

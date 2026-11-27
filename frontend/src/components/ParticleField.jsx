@@ -12,7 +12,21 @@ export default function ParticleField({ className = '' }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return undefined;
 
+    const particleSprite = document.createElement('canvas');
+    particleSprite.width = 32;
+    particleSprite.height = 32;
+    const spriteCtx = particleSprite.getContext('2d');
+    if (spriteCtx) {
+      const gradient = spriteCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
+      gradient.addColorStop(0, `rgba(${PARTICLE_COLOR}, 0.95)`);
+      gradient.addColorStop(0.2, `rgba(${PARTICLE_COLOR}, 0.5)`);
+      gradient.addColorStop(1, `rgba(${PARTICLE_COLOR}, 0)`);
+      spriteCtx.fillStyle = gradient;
+      spriteCtx.fillRect(0, 0, 32, 32);
+    }
+
     let animationId = 0;
+    let lastFrameTimestamp = 0;
     let width = 0;
     let height = 0;
     let ambientParticles = [];
@@ -21,6 +35,7 @@ export default function ParticleField({ className = '' }) {
     let mobileViewport = false;
     let scrollY = window.scrollY;
     let scrollDrift = 0;
+    let pageVisible = !document.hidden;
 
     const createAmbientParticle = () => {
       const maxLife = 70 + Math.random() * 210;
@@ -54,7 +69,8 @@ export default function ParticleField({ className = '' }) {
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isMobile = rect.width < 640;
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2);
       const previousWidth = width;
       const previousHeight = height;
       width = rect.width;
@@ -65,8 +81,8 @@ export default function ParticleField({ className = '' }) {
       if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = width < 640 ? 240 : 400;
-      mobileViewport = width < 640;
+      const count = isMobile ? 240 : 400;
+      mobileViewport = isMobile;
       if (!mobileViewport) scrollDrift = 0;
       if (previousWidth && previousHeight) {
         const scaleX = width / previousWidth;
@@ -90,35 +106,30 @@ export default function ParticleField({ className = '' }) {
 
     const drawAmbientParticle = (particle, opacity) => {
       const glowRadius = particle.radius * 2.6;
-      const gradient = ctx.createRadialGradient(
-        particle.x,
-        particle.y,
-        0,
-        particle.x,
-        particle.y,
-        glowRadius,
-      );
-      gradient.addColorStop(0, `rgba(${PARTICLE_COLOR}, ${opacity})`);
-      gradient.addColorStop(1, `rgba(${PARTICLE_COLOR}, 0)`);
-      ctx.fillStyle = gradient;
-      ctx.beginPath();
-      ctx.arc(particle.x, particle.y, glowRadius, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = `rgba(${PARTICLE_COLOR}, ${opacity})`;
-      ctx.beginPath();
-      ctx.arc(particle.x, particle.y, Math.max(0.25, particle.radius * 0.7), 0, Math.PI * 2);
-      ctx.fill();
+      if (spriteCtx) {
+        ctx.globalAlpha = opacity;
+        ctx.drawImage(
+          particleSprite,
+          particle.x - glowRadius,
+          particle.y - glowRadius,
+          glowRadius * 2,
+          glowRadius * 2,
+        );
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.fillStyle = `rgba(${PARTICLE_COLOR}, ${opacity})`;
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, Math.max(0.25, particle.radius * 0.7), 0, Math.PI * 2);
+        ctx.fill();
+      }
     };
 
     const drawShootingStar = (star) => {
       const opacity = star.life / star.maxLife;
       const tailX = star.x - star.vx * star.length / 10;
       const tailY = star.y - star.vy * star.length / 10;
-      const gradient = ctx.createLinearGradient(tailX, tailY, star.x, star.y);
-      gradient.addColorStop(0, `rgba(${PARTICLE_COLOR}, 0)`);
-      gradient.addColorStop(1, `rgba(${PARTICLE_COLOR}, ${opacity})`);
-      ctx.strokeStyle = gradient;
+      ctx.strokeStyle = `rgba(${PARTICLE_COLOR}, ${opacity * 0.7})`;
+      ctx.globalAlpha = opacity;
       ctx.lineWidth = 0.5;
       ctx.beginPath();
       ctx.moveTo(tailX, tailY);
@@ -129,16 +140,29 @@ export default function ParticleField({ className = '' }) {
       ctx.beginPath();
       ctx.arc(star.x, star.y, 0.6, 0, Math.PI * 2);
       ctx.fill();
+      ctx.globalAlpha = 1;
     };
 
     const renderFrame = (timestamp) => {
+      if (!pageVisible) {
+        animationId = 0;
+        return;
+      }
+      if (mobileViewport && timestamp - lastFrameTimestamp < 1000 / 30) {
+        animationId = window.requestAnimationFrame(renderFrame);
+        return;
+      }
+      const frameScale = lastFrameTimestamp
+        ? Math.min((timestamp - lastFrameTimestamp) / (1000 / 60), 2)
+        : 1;
+      lastFrameTimestamp = timestamp;
       ctx.clearRect(0, 0, width, height);
-      scrollDrift *= 0.94;
+      scrollDrift *= 0.94 ** frameScale;
 
       for (const particle of ambientParticles) {
-        particle.x += particle.vx;
-        particle.y += particle.vy + (mobileViewport ? scrollDrift : 0);
-        particle.life -= 1;
+        particle.x += particle.vx * frameScale;
+        particle.y += (particle.vy + (mobileViewport ? scrollDrift : 0)) * frameScale;
+        particle.life -= frameScale;
         if (particle.x < -3) particle.x = width + 3;
         if (particle.x > width + 3) particle.x = -3;
         if (particle.y < -3) particle.y = height + 3;
@@ -160,12 +184,25 @@ export default function ParticleField({ className = '' }) {
       ));
       for (const star of shootingStars) {
         drawShootingStar(star);
-        star.x += star.vx;
-        star.y += star.vy;
-        star.life -= 1;
+        star.x += star.vx * frameScale;
+        star.y += star.vy * frameScale;
+        star.life -= frameScale;
       }
 
       animationId = window.requestAnimationFrame(renderFrame);
+    };
+
+    const handleVisibilityChange = () => {
+      pageVisible = !document.hidden;
+      if (!pageVisible && animationId) {
+        window.cancelAnimationFrame(animationId);
+        animationId = 0;
+        return;
+      }
+      if (pageVisible && !animationId) {
+        lastFrameTimestamp = 0;
+        animationId = window.requestAnimationFrame(renderFrame);
+      }
     };
 
     const handleResize = () => {
@@ -184,6 +221,7 @@ export default function ParticleField({ className = '' }) {
     resizeObserver.observe(canvas);
     window.addEventListener('resize', handleResize);
     window.addEventListener('scroll', handleScroll, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     nextShootingStarAt = performance.now() + 500;
     animationId = window.requestAnimationFrame(renderFrame);
@@ -193,6 +231,7 @@ export default function ParticleField({ className = '' }) {
       resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
 

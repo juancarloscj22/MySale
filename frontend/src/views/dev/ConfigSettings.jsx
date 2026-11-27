@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import '@google/model-viewer';
 import { useStoreSettings } from '../../context/useStoreSettings';
 import { supabase } from '../../lib/supabaseClient';
 
@@ -43,6 +42,12 @@ export default function ConfigSettings() {
   const [navbarBackgroundPreviewError, setNavbarBackgroundPreviewError] = useState(false);
   const [buttonBackgroundPreviewError, setButtonBackgroundPreviewError] = useState(false);
   const [rewardsImagePreviewError, setRewardsImagePreviewError] = useState(false);
+
+  useEffect(() => {
+    import('@google/model-viewer').catch((error) => {
+      console.error('No se pudo cargar el visor de modelos 3D.', error);
+    });
+  }, []);
 
   useEffect(() => {
     let active = true;
