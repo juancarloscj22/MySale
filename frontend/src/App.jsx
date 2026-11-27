@@ -83,7 +83,6 @@ function Storefront() {
       }}
     >
       <ParticleField className="z-20" />
-      <div className="nebula-layer" aria-hidden="true" />
       <div className="relative z-10 flex min-h-screen flex-col">
         <Navbar />
         <StoreBanner />

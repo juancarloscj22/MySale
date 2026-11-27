@@ -1,13 +1,82 @@
 import { useEffect, useRef } from 'react';
 
 const PARTICLE_COLOR = '255, 255, 255';
+const supportsOffscreenCanvas = (
+  typeof Worker !== 'undefined'
+  && typeof OffscreenCanvas !== 'undefined'
+  && typeof HTMLCanvasElement !== 'undefined'
+  && 'transferControlToOffscreen' in HTMLCanvasElement.prototype
+);
 
 export default function ParticleField({ className = '' }) {
   const canvasRef = useRef(null);
+  const nebulaCanvasRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
+
+    const nebulaCanvas = nebulaCanvasRef.current;
+    if (supportsOffscreenCanvas && nebulaCanvas) {
+      let worker = null;
+      let resizeObserver = null;
+      const resize = () => {
+        if (worker) {
+          const rect = canvas.getBoundingClientRect();
+          worker.postMessage({
+            type: 'resize',
+            width: rect.width,
+            height: rect.height,
+            devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+          });
+        }
+      };
+
+      const updateVisibility = () => {
+        if (worker) {
+          worker.postMessage({ type: 'visibility', visible: !document.hidden });
+        }
+      };
+
+      const initializationTimeout = window.setTimeout(() => {
+        try {
+          worker = new Worker(new URL('./particleFieldWorker.js', import.meta.url), { type: 'module' });
+          worker.onerror = (error) => {
+            console.error('Falló la animación del fondo en segundo plano:', error.message);
+          };
+          const bounds = canvas.getBoundingClientRect();
+          const particleCanvas = canvas.transferControlToOffscreen();
+          const offscreenNebulaCanvas = nebulaCanvas.transferControlToOffscreen();
+          worker.postMessage({
+            type: 'init',
+            particleCanvas,
+            nebulaCanvas: offscreenNebulaCanvas,
+            width: bounds.width,
+            height: bounds.height,
+            devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+          }, [particleCanvas, offscreenNebulaCanvas]);
+
+          resizeObserver = new ResizeObserver(resize);
+          resizeObserver.observe(canvas);
+          window.addEventListener('resize', resize);
+          document.addEventListener('visibilitychange', updateVisibility);
+        } catch (error) {
+          console.error('No se pudo iniciar el worker para animar el fondo:', error);
+          worker?.terminate();
+          worker = null;
+        }
+      }, 0);
+
+      return () => {
+        window.clearTimeout(initializationTimeout);
+        resizeObserver?.disconnect();
+        window.removeEventListener('resize', resize);
+        document.removeEventListener('visibilitychange', updateVisibility);
+        if (worker) {
+          worker.terminate();
+        }
+      };
+    }
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return undefined;
@@ -70,7 +139,7 @@ export default function ParticleField({ className = '' }) {
       if (!rect.width || !rect.height) return;
 
       const isMobile = rect.width < 640;
-      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
       const previousWidth = width;
       const previousHeight = height;
       width = rect.width;
@@ -81,7 +150,7 @@ export default function ParticleField({ className = '' }) {
       if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = isMobile ? 120 : 400;
+      const count = isMobile ? 240 : 400;
       mobileViewport = isMobile;
       if (!mobileViewport) scrollDrift = 0;
       if (previousWidth && previousHeight) {
@@ -236,10 +305,21 @@ export default function ParticleField({ className = '' }) {
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 h-[100lvh] w-[100lvw] ${className}`}
-    />
+    <>
+      {supportsOffscreenCanvas ? (
+        <canvas
+          ref={nebulaCanvasRef}
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 h-[100lvh] w-[100lvw]"
+        />
+      ) : (
+        <div className="nebula-layer" aria-hidden="true" />
+      )}
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className={`pointer-events-none fixed inset-0 h-[100lvh] w-[100lvw] ${className}`}
+      />
+    </>
   );
 }
