@@ -341,15 +341,6 @@ export default function Checkout() {
           <form id="checkout-form" onSubmit={handleSubmitOrder} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div>
               <h2 className="text-2xl font-black text-slate-900">Datos de entrega</h2>
-              <p className="mt-2 text-sm text-slate-600">Usaremos los datos de tu cuenta para coordinar la entrega.</p>
-            </div>
-
-            <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
-              <p><span className="font-semibold">Nombre:</span> {profile?.full_name || 'No registrado'}</p>
-              <p className="mt-1"><span className="font-semibold">Teléfono:</span> {profile?.phone || 'No registrado'}</p>
-              <Link to="/mi-cuenta" className="mt-2 inline-block font-semibold text-emerald-700 hover:text-emerald-800">
-                Editar datos de mi cuenta
-              </Link>
             </div>
 
             <p role="note" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900">
@@ -374,7 +365,7 @@ export default function Checkout() {
                     }
                     className={`rounded-full border px-5 py-2 text-sm font-semibold transition ${
                       delivery.adjacentZone === option.value
-                      ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
+                      ? 'checkout-selected-option border-emerald-600 bg-emerald-50 text-emerald-700'
                         : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                     }`}
                   >
@@ -382,13 +373,6 @@ export default function Checkout() {
                   </button>
                 ))}
               </div>
-              <span className="block text-xs text-slate-500">
-                {delivery.adjacentZone === null
-                  ? 'Selecciona una opción para calcular el envío.'
-                  : delivery.adjacentZone
-                    ? 'Se agregará el costo de envío configurado.'
-                    : 'No se agregará costo de envío.'}
-              </span>
             </fieldset>
             <label className="block">
               <span className="mb-2 block text-sm font-semibold text-slate-700">Fecha preferida de entrega</span>
@@ -400,7 +384,6 @@ export default function Checkout() {
                 onChange={updateDelivery}
                 className={inputClass}
               />
-              <span className="mt-1 block text-xs text-slate-500">Si eliges una fecha, la tienda confirmará su disponibilidad.</span>
             </label>
             <label className="block">
               <span className="mb-2 block text-sm font-semibold text-slate-700">Hora preferida de entrega</span>
@@ -411,7 +394,6 @@ export default function Checkout() {
                 onChange={updateDelivery}
                 className={inputClass}
               />
-              <span className="mt-1 block text-xs text-slate-500">La tienda confirmará la disponibilidad del horario.</span>
             </label>
             <label className="block">
               <span className="mb-2 block text-sm font-semibold text-slate-700">Medio de pago *</span>
@@ -427,8 +409,37 @@ export default function Checkout() {
                   <option key={method.value} value={method.value}>{method.label}</option>
                 ))}
               </select>
-              <span className="mt-1 block text-xs text-slate-500">El pago se coordina con la tienda; no se procesa en esta página.</span>
             </label>
+            {delivery.paymentMethod === 'cash' && (
+              <fieldset className="space-y-2">
+                <legend className="text-sm font-semibold text-slate-700">¿Requieres cambio?</legend>
+                <div className="flex gap-3">
+                  {[
+                    { value: false, label: 'No' },
+                    { value: true, label: 'Sí' },
+                  ].map((option) => (
+                    <button
+                      key={option.label}
+                      type="button"
+                      aria-pressed={delivery.cashChangeRequired === option.value}
+                      onClick={() =>
+                        setDelivery((current) => ({
+                          ...current,
+                          cashChangeRequired: option.value,
+                        }))
+                      }
+                      className={`rounded-full border px-5 py-2 text-sm font-semibold transition ${
+                        delivery.cashChangeRequired === option.value
+                          ? 'checkout-selected-option border-emerald-600 bg-emerald-600 text-green-600'
+                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            )}
             <div className="rounded-2xl border border-purple-200 bg-purple-50 p-4">
               <label htmlFor="coupon-code" className="mb-2 block text-sm font-semibold text-slate-700">
                 Cupón de descuento
@@ -466,36 +477,6 @@ export default function Checkout() {
               )}
               {couponError && <p role="alert" className="mt-2 text-sm text-pink-700">{couponError}</p>}
             </div>
-            {delivery.paymentMethod === 'cash' && (
-              <fieldset className="space-y-2">
-                <legend className="text-sm font-semibold text-slate-700">¿Requieres cambio?</legend>
-                <div className="flex gap-3">
-                  {[
-                    { value: false, label: 'No' },
-                    { value: true, label: 'Sí' },
-                  ].map((option) => (
-                    <button
-                      key={option.label}
-                      type="button"
-                      aria-pressed={delivery.cashChangeRequired === option.value}
-                      onClick={() =>
-                        setDelivery((current) => ({
-                          ...current,
-                          cashChangeRequired: option.value,
-                        }))
-                      }
-                      className={`rounded-full border px-5 py-2 text-sm font-semibold transition ${
-                        delivery.cashChangeRequired === option.value
-                          ? 'border-emerald-600 bg-emerald-600 text-green-600'
-                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-            )}
           </form>
         </div>
 

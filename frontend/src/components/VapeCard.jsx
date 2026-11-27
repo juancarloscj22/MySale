@@ -20,7 +20,7 @@ export default function VapeCard({ product, acceptingOrders }) {
 
   return (
     <article
-      className="storefront-product-card group overflow-hidden rounded-2xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+      className="storefront-product-card group min-w-0 overflow-hidden rounded-2xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
       style={productCardBackgroundImageUrl ? {
         backgroundImage: `url("${productCardBackgroundImageUrl}")`,
         backgroundPosition: 'center',
@@ -105,12 +105,13 @@ export default function VapeCard({ product, acceptingOrders }) {
         )}
         <div className="space-y-3">
           {!bundle && <RewardRedeemButton product={product} storeOpen={acceptingOrders} />}
-          <div className="flex w-full items-stretch gap-2">
+          <div className="flex w-full min-w-0 items-stretch gap-1 sm:gap-2">
             <QuantitySelector
               value={quantity}
               onChange={setQuantity}
               max={selectedFlavor?.stock ?? 1}
               disabled={!selectedFlavor || selectedFlavor.stock === 0}
+              className="min-w-0"
             />
             <button
               type="button"
@@ -118,7 +119,7 @@ export default function VapeCard({ product, acceptingOrders }) {
               disabled={!selectedFlavor || selectedFlavor.stock === 0}
               aria-label={selectedFlavor && selectedFlavor.stock > 0 ? 'Agregar al carrito' : 'Sin stock'}
               title={selectedFlavor && selectedFlavor.stock > 0 ? 'Agregar al carrito' : 'Sin stock'}
-              className="min-w-0 flex-1 rounded-full bg-slate-900 px-4 py-2.5 text-sm font-semibold leading-tight text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:text-base"
+              className="min-w-0 flex-1 rounded-full bg-slate-900 px-2 py-2.5 text-sm font-semibold leading-tight text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:px-4 sm:text-base"
             >
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mx-auto h-5 w-5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l2.4 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6" />

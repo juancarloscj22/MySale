@@ -177,8 +177,26 @@
   .storefront-product-card,
   .storefront-product-card img,
   .storefront-product-card select,
-  .storefront-product-card button {
+  .storefront-product-card button,
+  .storefront-product-card .product-card-copy {
     max-width: 100%;
+    min-width: 0;
+  }
+
+  .storefront-product-card .quantity-selector {
+    flex-shrink: 1;
+  }
+
+  .storefront-product-card .quantity-selector button {
+    width: 1.75rem;
+    height: 2rem;
+    flex: 0 1 1.75rem;
+  }
+
+  .storefront-product-card .quantity-selector span {
+    min-width: 1.5rem;
+    height: 2rem;
+    padding-inline: 0;
   }
 
   .storefront-product-card img {
@@ -389,6 +407,10 @@ header .sign-out-button {
 
 .checkout-quantity-decrease.checkout-quantity-decrease {
   border-color: #ef4444 !important;
+}
+
+.checkout-selected-option.checkout-selected-option {
+  border: 1px solid #fff !important;
 }
 
 .order-acceptance-toggle[class*="border-red-600"] {

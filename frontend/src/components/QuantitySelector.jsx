@@ -1,4 +1,4 @@
-export default function QuantitySelector({ value, onChange, max, disabled = false }) {
+export default function QuantitySelector({ value, onChange, max, disabled = false, className = '' }) {
   const updateValue = (nextValue) => {
     const quantity = Number.parseInt(nextValue, 10);
     if (Number.isNaN(quantity)) return;
@@ -6,7 +6,7 @@ export default function QuantitySelector({ value, onChange, max, disabled = fals
   };
 
   return (
-    <div className="flex shrink-0 items-center rounded-xl border border-slate-300 bg-white text-slate-900">
+    <div className={`quantity-selector flex shrink-0 items-center rounded-xl border border-slate-300 bg-white text-slate-900 ${className}`}>
       <button
         type="button"
         aria-label="Disminuir cantidad"
