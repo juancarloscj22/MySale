@@ -52,14 +52,35 @@ export default function ParticleField({ className = '' }) {
       if (!rect.width || !rect.height) return;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const previousWidth = width;
+      const previousHeight = height;
       width = rect.width;
       height = rect.height;
-      canvas.width = Math.max(1, Math.floor(width * dpr));
-      canvas.height = Math.max(1, Math.floor(height * dpr));
+      const pixelWidth = Math.max(1, Math.floor(width * dpr));
+      const pixelHeight = Math.max(1, Math.floor(height * dpr));
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = width < 640 ? 120 : 200;
-      ambientParticles = Array.from({ length: count }, () => createAmbientParticle());
+      const count = width < 640 ? 60 : 100;
+      if (previousWidth && previousHeight) {
+        const scaleX = width / previousWidth;
+        const scaleY = height / previousHeight;
+        for (const particle of ambientParticles) {
+          particle.x *= scaleX;
+          particle.y *= scaleY;
+        }
+        for (const star of shootingStars) {
+          star.x *= scaleX;
+          star.y *= scaleY;
+        }
+        ambientParticles = ambientParticles.slice(0, count);
+        while (ambientParticles.length < count) {
+          ambientParticles.push(createAmbientParticle());
+        }
+      } else {
+        ambientParticles = Array.from({ length: count }, () => createAmbientParticle());
+      }
     };
 
     const drawAmbientParticle = (particle, opacity) => {
@@ -164,7 +185,7 @@ export default function ParticleField({ className = '' }) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 h-screen w-screen ${className}`}
+      className={`pointer-events-none fixed inset-0 h-[100lvh] w-[100lvw] ${className}`}
     />
   );
 }

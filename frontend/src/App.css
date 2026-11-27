@@ -1,7 +1,7 @@
 .nebula-layer {
   position: fixed;
   z-index: 0;
-  inset: -30%;
+  inset: -30lvh -30lvw;
   pointer-events: none;
   opacity: 0.82;
   background:
