@@ -40,6 +40,7 @@ export default function VapeCard({ product, acceptingOrders }) {
             src={selectedFlavor?.image_url || product.image}
             alt={selectedFlavor ? `${product.name} - ${selectedFlavor.flavor}` : product.name}
             interactive={false}
+            autoRotate={false}
             retainMobileViewer
             orientation="45deg 0deg 0deg"
             rotationPerSecond="12deg"

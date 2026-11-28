@@ -21,6 +21,8 @@ export default function ProductMedia({
   title,
   className = '',
   interactive = true,
+  autoRotate = true,
+  allow3D = true,
   mobileSlotExempt = false,
   retainMobileViewer = false,
   poster,
@@ -36,7 +38,7 @@ export default function ProductMedia({
     shadowIntensity: storeLighting.modelShadowIntensity,
     shadowSoftness: storeLighting.modelShadowSoftness,
   };
-  const is3DModel = is3DModelUrl(src);
+  const is3DModel = allow3D && is3DModelUrl(src);
   const isMobileViewport = useSyncExternalStore(
     subscribeToMobileViewport,
     getMobileViewportSnapshot,
@@ -168,7 +170,7 @@ export default function ProductMedia({
           alt={alt}
           title={title}
           poster={poster}
-          auto-rotate={canShowViewer ? true : undefined}
+          auto-rotate={canShowViewer && autoRotate ? true : undefined}
           orientation={orientation}
           rotation-per-second={rotationPerSecond}
           camera-controls={interactive ? true : undefined}

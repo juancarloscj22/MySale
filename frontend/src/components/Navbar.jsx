@@ -4,6 +4,7 @@ import { useAuth } from '../context/useAuth';
 import { useStoreSettings } from '../context/useStoreSettings';
 import { useCart } from '../context/useCart';
 import { getUserPoints, loadUserRewards, subscribeToRewardPoints } from '../services/rewards';
+import { is3DModelUrl } from '../lib/modelMedia';
 import MayCoinAmount from './MayCoinAmount';
 import ProductMedia from './ProductMedia';
 
@@ -84,13 +85,12 @@ export default function Navbar() {
             </span>
           </NavLink>
           <NavLink to="/" aria-label={storeName} className="flex shrink-0 items-center">
-            {logoUrl ? (
+            {logoUrl && !is3DModelUrl(logoUrl) ? (
               <ProductMedia
                 src={logoUrl}
                 alt={`Logotipo de ${storeName}`}
                 interactive={false}
-                mobileSlotExempt
-                rotationPerSecond="12deg"
+                allow3D={false}
                 className="aspect-square h-9 w-9 object-contain sm:h-14 sm:w-14"
               />
             ) : (
@@ -149,7 +149,7 @@ export default function Navbar() {
               <span>{item.label}</span>
               {item.to === '/recompensas' && user && (
                 <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black text-amber-800">
-                  <MayCoinAmount amount={userPoints} iconClassName="h-6 w-6" rotationPerSecond="60deg" />
+                  <MayCoinAmount amount={userPoints} iconClassName="h-6 w-6" />
                 </span>
               )}
             </NavLink>
@@ -194,7 +194,7 @@ export default function Navbar() {
                 <span>{item.label}</span>
                 {item.to === '/recompensas' && user && (
                   <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-800">
-                    <MayCoinAmount amount={userPoints} iconClassName="h-5 w-5" rotationPerSecond="60deg" />
+                    <MayCoinAmount amount={userPoints} iconClassName="h-5 w-5" />
                   </span>
                 )}
               </NavLink>

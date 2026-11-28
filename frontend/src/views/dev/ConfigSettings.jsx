@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useStoreSettings } from '../../context/useStoreSettings';
 import { supabase } from '../../lib/supabaseClient';
 import ProductMedia from '../../components/ProductMedia';
+import { is3DModelUrl } from '../../lib/modelMedia';
 
 const initialSettings = {
   whatsapp_number: '',
@@ -118,6 +119,11 @@ export default function ConfigSettings() {
     if (!Number.isFinite(shippingFee) || shippingFee < 0) {
       setSaving(false);
       setError('El costo de envío debe ser un número válido mayor o igual a cero.');
+      return;
+    }
+    if (is3DModelUrl(settings.logo_url) || is3DModelUrl(settings.rewards_balance_image_url)) {
+      setSaving(false);
+      setError('El logotipo y la imagen de recompensas deben ser imágenes; no se aceptan modelos 3D.');
       return;
     }
     const imageUrls = [
@@ -300,7 +306,7 @@ export default function ConfigSettings() {
             )}
           </label>
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-slate-700">URL de imagen o modelo 3D de recompensas</span>
+            <span className="mb-2 block text-sm font-semibold text-slate-700">URL de imagen de recompensas</span>
             <input
               name="rewards_balance_image_url"
               type="url"
@@ -310,18 +316,20 @@ export default function ConfigSettings() {
               className={inputClass}
               placeholder="https://"
             />
-            <span className="mt-1 block text-xs text-slate-500">Acepta una URL pública directa de imagen o modelo .glb/.gltf. Se muestra junto al saldo en Recompensas.</span>
+            <span className="mt-1 block text-xs text-slate-500">Usa una URL pública directa a una imagen. No se aceptan modelos .glb/.gltf.</span>
             {settings.rewards_balance_image_url && (
               <div className="mt-3 h-28 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                {rewardsImagePreviewError ? (
-                  <p role="alert" className="p-3 text-sm text-red-700">No se pudo cargar la imagen o el modelo 3D de recompensas.</p>
+                {is3DModelUrl(settings.rewards_balance_image_url) ? (
+                  <p role="alert" className="p-3 text-sm text-red-700">La imagen de recompensas debe ser una imagen, no un modelo 3D.</p>
+                ) : rewardsImagePreviewError ? (
+                  <p role="alert" className="p-3 text-sm text-red-700">No se pudo cargar la imagen de recompensas.</p>
                 ) : (
                   <ProductMedia
                     src={settings.rewards_balance_image_url}
                     alt="Vista previa de la imagen de recompensas"
                     onError={() => setRewardsImagePreviewError(true)}
                     interactive={false}
-                    rotationPerSecond="12deg"
+                    allow3D={false}
                     className="h-full w-full object-contain"
                   />
                 )}
@@ -394,9 +402,13 @@ export default function ConfigSettings() {
             <input name="logo_url" type="url" value={settings.logo_url} onChange={updateSetting} className={inputClass} placeholder="https://" />
             {settings.logo_url && (
               <div className="mt-3 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                {logoPreviewError ? (
+                {is3DModelUrl(settings.logo_url) ? (
                   <p role="alert" className="text-sm text-red-700">
-                    No se pudo cargar el logotipo. Usa una URL pública directa a una imagen o a un modelo .glb/.gltf.
+                    El logotipo debe ser una imagen, no un modelo 3D.
+                  </p>
+                ) : logoPreviewError ? (
+                  <p role="alert" className="text-sm text-red-700">
+                    No se pudo cargar el logotipo. Usa una URL pública directa a una imagen.
                   </p>
                 ) : (
                   <ProductMedia
@@ -404,7 +416,7 @@ export default function ConfigSettings() {
                     alt="Vista previa del logotipo"
                     onError={() => setLogoPreviewError(true)}
                     interactive={false}
-                    rotationPerSecond="12deg"
+                    allow3D={false}
                     className="h-14 w-14 object-contain"
                   />
                 )}
@@ -412,7 +424,7 @@ export default function ConfigSettings() {
               </div>
             )}
             <span className="mt-1 block text-xs text-slate-500">
-              Acepta una URL pública directa de imagen o modelo 3D (.glb/.gltf).
+              Acepta una URL pública directa a una imagen. No se aceptan modelos .glb/.gltf.
             </span>
           </label>
           <label className="block md:col-span-2">

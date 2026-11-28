@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useStoreSettings } from '../context/useStoreSettings';
+import { is3DModelUrl } from '../lib/modelMedia';
 import ProductMedia from './ProductMedia';
 
 export default function MayCoinAmount({
   amount,
   iconClassName = 'h-5 w-5',
   iconFrameClassName = 'h-7 w-7',
-  rotationPerSecond = '12deg',
 }) {
   const { rewardsBalanceImageUrl } = useStoreSettings();
   const [failedImageUrl, setFailedImageUrl] = useState('');
@@ -15,7 +15,7 @@ export default function MayCoinAmount({
   return (
     <span className="inline-flex items-center gap-1 whitespace-nowrap">
       <span>{amount}</span>
-      {rewardsBalanceImageUrl && !imageFailed ? (
+      {rewardsBalanceImageUrl && !is3DModelUrl(rewardsBalanceImageUrl) && !imageFailed ? (
         <span className={`maycoin-icon-frame ${iconFrameClassName} inline-flex shrink-0 items-center justify-center rounded-full bg-white p-0.5`}>
           <ProductMedia
             src={rewardsBalanceImageUrl}
@@ -23,7 +23,7 @@ export default function MayCoinAmount({
             title="MayCoins"
             onError={() => setFailedImageUrl(rewardsBalanceImageUrl)}
             interactive={false}
-            rotationPerSecond={rotationPerSecond}
+            allow3D={false}
             className={`${iconClassName} rounded-full object-contain shadow-none drop-shadow-none`}
           />
         </span>
