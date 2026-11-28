@@ -4,10 +4,8 @@ import {
   getMobileViewportSnapshot,
   is3DModelUrl,
   preloadModelViewer,
-  releaseRetainedMobileModelViewer,
-  retainMobileModelViewer,
+  requestMobileModelLoadSlot,
   subscribeToMobileViewport,
-  touchRetainedMobileModelViewer,
 } from '../lib/modelMedia';
 
 /**
@@ -54,49 +52,41 @@ export default function ProductMedia({
     && observedViewport.shouldObserveViewport === shouldObserveViewport
     ? observedViewport.isNear
     : !shouldObserveViewport;
-  const retainedModelKey = `${componentId}:${src}`;
+  const mobileLoadKey = `${componentId}:${src}`;
   const mediaContainerRef = useRef(null);
-  const isNearViewportRef = useRef(isNearViewport);
+  const releaseMobileLoadSlotRef = useRef(null);
+  const [grantedMobileLoadKey, setGrantedMobileLoadKey] = useState('');
   const [loadedModelSrc, setLoadedModelSrc] = useState('');
-  const [retainedModelViewerKey, setRetainedModelViewerKey] = useState('');
   const [modelViewerReady, setModelViewerReady] = useState(false);
   const hasLoadedModel = loadedModelSrc === src;
-  const hasRetainedViewer = retainedModelViewerKey === retainedModelKey;
+  const hasMobileLoadSlot = grantedMobileLoadKey === mobileLoadKey;
 
   const canShowViewer = is3DModel
-    && isNearViewport;
+    && isNearViewport
+    && (!isMobileViewport || hasLoadedModel || hasMobileLoadSlot);
   const shouldKeepMounted = isMobileViewport
     && retainMobileViewer
-    && hasLoadedModel
-    && hasRetainedViewer;
+    && hasLoadedModel;
   const shouldMountViewer = canShowViewer || shouldKeepMounted;
-
-  useEffect(() => {
-    isNearViewportRef.current = isNearViewport;
-  }, [isNearViewport]);
 
   useEffect(() => {
     if (!shouldMountViewer) return undefined;
     let active = true;
     preloadModelViewer().then((ready) => {
-      if (active) setModelViewerReady(ready);
+      if (!active) return;
+      setModelViewerReady(ready);
+      if (!ready) {
+        releaseMobileLoadSlotRef.current?.();
+        releaseMobileLoadSlotRef.current = null;
+        setGrantedMobileLoadKey((current) => (
+          current === mobileLoadKey ? '' : current
+        ));
+      }
     });
     return () => {
       active = false;
     };
-  }, [shouldMountViewer]);
-
-  useEffect(() => {
-    if (!isMobileViewport || !retainMobileViewer || !hasLoadedModel) return undefined;
-
-    return () => releaseRetainedMobileModelViewer(retainedModelKey);
-  }, [hasLoadedModel, isMobileViewport, retainMobileViewer, retainedModelKey, src]);
-
-  useEffect(() => {
-    if (isNearViewport && shouldKeepMounted) {
-      touchRetainedMobileModelViewer(retainedModelKey);
-    }
-  }, [isNearViewport, retainedModelKey, shouldKeepMounted]);
+  }, [mobileLoadKey, shouldMountViewer]);
 
   useEffect(() => {
     if (!shouldObserveViewport) return undefined;
@@ -124,6 +114,29 @@ export default function ProductMedia({
     observer.observe(container);
     return () => observer.disconnect();
   }, [isMobileViewport, shouldObserveViewport, src]);
+
+  useEffect(() => {
+    if (
+      !is3DModel
+      || !isMobileViewport
+      || !isNearViewport
+      || hasLoadedModel
+    ) return undefined;
+
+    const cancelRequest = requestMobileModelLoadSlot((release) => {
+      releaseMobileLoadSlotRef.current = release;
+      setGrantedMobileLoadKey(mobileLoadKey);
+    });
+
+    return () => {
+      releaseMobileLoadSlotRef.current?.();
+      releaseMobileLoadSlotRef.current = null;
+      cancelRequest();
+      setGrantedMobileLoadKey((current) => (
+        current === mobileLoadKey ? '' : current
+      ));
+    };
+  }, [hasLoadedModel, is3DModel, isMobileViewport, isNearViewport, mobileLoadKey]);
 
   if (is3DModel) {
     if (!shouldMountViewer || !modelViewerReady) {
@@ -156,21 +169,14 @@ export default function ProductMedia({
           className="h-full w-full"
           onLoad={() => {
             setLoadedModelSrc(src);
-            if (isMobileViewport && retainMobileViewer) {
-              setRetainedModelViewerKey(retainedModelKey);
-              retainMobileModelViewer(
-                retainedModelKey,
-                () => !isNearViewportRef.current,
-                () => {
-                  setRetainedModelViewerKey((current) => (
-                    current === retainedModelKey ? '' : current
-                  ));
-                  setLoadedModelSrc((current) => (current === src ? '' : current));
-                },
-              );
-            }
+            releaseMobileLoadSlotRef.current?.();
+            releaseMobileLoadSlotRef.current = null;
           }}
-          onError={onError}
+          onError={(event) => {
+            releaseMobileLoadSlotRef.current?.();
+            releaseMobileLoadSlotRef.current = null;
+            onError?.(event);
+          }}
           style={{
             display: canShowViewer ? 'block' : 'none',
             backgroundColor: 'transparent',

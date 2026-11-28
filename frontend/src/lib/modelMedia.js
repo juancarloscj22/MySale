@@ -2,8 +2,9 @@ const prefetchedModelUrls = new Set();
 const mobileViewportQuery = typeof window === 'undefined'
   ? null
   : window.matchMedia('(max-width: 767px)');
-const retainedMobileModelViewers = new Map();
-const maxRetainedMobileModelViewers = 2;
+const maxConcurrentMobileModelLoads = 1;
+let activeMobileModelLoads = 0;
+const mobileModelLoadQueue = [];
 let modelViewerLoadPromise;
 let mobileViewerTuned = false;
 
@@ -15,7 +16,7 @@ function tuneMobileModelViewer() {
     throw new Error('El componente model-viewer no quedó registrado.');
   }
 
-  viewerElement.modelCacheSize = maxRetainedMobileModelViewers;
+  viewerElement.modelCacheSize = 2;
   viewerElement.minimumRenderScale = 0.25;
   mobileViewerTuned = true;
 }
@@ -58,30 +59,42 @@ export function getMobileViewportSnapshot() {
   return mobileViewportQuery?.matches ?? false;
 }
 
-export function retainMobileModelViewer(key, canEvict, onEvict) {
-  retainedMobileModelViewers.delete(key);
-  retainedMobileModelViewers.set(key, { canEvict, onEvict });
+function grantNextMobileModelLoad() {
+  while (
+    activeMobileModelLoads < maxConcurrentMobileModelLoads
+    && mobileModelLoadQueue.length > 0
+  ) {
+    const request = mobileModelLoadQueue.shift();
+    if (request.cancelled) continue;
 
-  while (retainedMobileModelViewers.size > maxRetainedMobileModelViewers) {
-    const victim = [...retainedMobileModelViewers.entries()]
-      .find(([entryKey, entry]) => entryKey !== key && entry.canEvict());
-    if (!victim) break;
-
-    retainedMobileModelViewers.delete(victim[0]);
-    victim[1].onEvict();
+    activeMobileModelLoads += 1;
+    request.active = true;
+    request.onGrant(() => {
+      if (!request.active) return;
+      request.active = false;
+      activeMobileModelLoads -= 1;
+      grantNextMobileModelLoad();
+    });
   }
 }
 
-export function releaseRetainedMobileModelViewer(key) {
-  retainedMobileModelViewers.delete(key);
-}
+export function requestMobileModelLoadSlot(onGrant) {
+  const request = { onGrant, cancelled: false, active: false };
+  mobileModelLoadQueue.push(request);
+  grantNextMobileModelLoad();
 
-export function touchRetainedMobileModelViewer(key) {
-  const entry = retainedMobileModelViewers.get(key);
-  if (!entry) return;
+  return () => {
+    if (request.active) {
+      request.active = false;
+      activeMobileModelLoads -= 1;
+      grantNextMobileModelLoad();
+      return;
+    }
 
-  retainedMobileModelViewers.delete(key);
-  retainedMobileModelViewers.set(key, entry);
+    request.cancelled = true;
+    const queuedIndex = mobileModelLoadQueue.indexOf(request);
+    if (queuedIndex !== -1) mobileModelLoadQueue.splice(queuedIndex, 1);
+  };
 }
 
 export const is3DModelUrl = (url) => {
