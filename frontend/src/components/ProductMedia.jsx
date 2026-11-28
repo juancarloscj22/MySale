@@ -54,6 +54,7 @@ export default function ProductMedia({
     : !shouldObserveViewport;
   const mobileLoadKey = `${componentId}:${src}`;
   const mediaContainerRef = useRef(null);
+  const modelViewerRef = useRef(null);
   const releaseMobileLoadSlotRef = useRef(null);
   const [grantedMobileLoadKey, setGrantedMobileLoadKey] = useState('');
   const [loadedModelSrc, setLoadedModelSrc] = useState('');
@@ -118,6 +119,34 @@ export default function ProductMedia({
   }, [isMobileViewport, shouldObserveViewport, src]);
 
   useEffect(() => {
+    const viewer = modelViewerRef.current;
+    if (!viewer) return undefined;
+
+    const releaseLoadSlot = () => {
+      if (releaseMobileLoadSlotRef.current?.key !== mobileLoadKey) return;
+      releaseMobileLoadSlotRef.current.release();
+      releaseMobileLoadSlotRef.current = null;
+    };
+    const handleLoad = () => {
+      setLoadedModelSrc(src);
+      releaseLoadSlot();
+    };
+    const handleError = (event) => {
+      releaseLoadSlot();
+      onError?.(event);
+    };
+
+    viewer.addEventListener('load', handleLoad);
+    viewer.addEventListener('error', handleError);
+    if (viewer.loaded) handleLoad();
+
+    return () => {
+      viewer.removeEventListener('load', handleLoad);
+      viewer.removeEventListener('error', handleError);
+    };
+  }, [modelViewerReady, mobileLoadKey, onError, src]);
+
+  useEffect(() => {
     if (
       !is3DModel
       || !isMobileViewport
@@ -155,6 +184,7 @@ export default function ProductMedia({
       <div ref={mediaContainerRef} className={className}>
         <model-viewer
           key={src}
+          ref={modelViewerRef}
           src={src}
           alt={alt}
           title={title}
@@ -172,20 +202,6 @@ export default function ProductMedia({
           shadow-softness={isMobileViewport ? '0' : String(currentLighting.shadowSoftness)}
           loading="eager"
           className="h-full w-full"
-          onLoad={() => {
-            setLoadedModelSrc(src);
-            if (releaseMobileLoadSlotRef.current?.key === mobileLoadKey) {
-              releaseMobileLoadSlotRef.current.release();
-              releaseMobileLoadSlotRef.current = null;
-            }
-          }}
-          onError={(event) => {
-            if (releaseMobileLoadSlotRef.current?.key === mobileLoadKey) {
-              releaseMobileLoadSlotRef.current.release();
-              releaseMobileLoadSlotRef.current = null;
-            }
-            onError?.(event);
-          }}
           style={{
             display: canShowViewer ? 'block' : 'none',
             backgroundColor: 'transparent',
