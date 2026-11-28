@@ -1,0 +1,4 @@
+/modelos-3d/*
+!/modelos-3d/originales/
+/modelos-3d/originales/*
+!/modelos-3d/originales/.gitkeep

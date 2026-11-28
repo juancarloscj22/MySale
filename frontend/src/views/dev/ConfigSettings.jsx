@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useStoreSettings } from '../../context/useStoreSettings';
 import { supabase } from '../../lib/supabaseClient';
 import ProductMedia from '../../components/ProductMedia';
-import { is3DModelUrl } from '../../lib/modelMedia';
+import { is3DModelUrl, resolveLocalModelUrl } from '../../lib/modelMedia';
 
 const initialSettings = {
   whatsapp_number: '',
@@ -351,7 +351,7 @@ export default function ConfigSettings() {
             {settings.home_model_url && (
               <div className="mt-3 h-40 overflow-hidden bg-slate-950">
                 <model-viewer
-                  src={settings.home_model_url}
+                  src={resolveLocalModelUrl(settings.home_model_url)}
                   alt="Vista previa del modelo 3D de Inicio"
                   auto-rotate
                   rotation-per-second="12deg"

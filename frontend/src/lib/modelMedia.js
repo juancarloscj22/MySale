@@ -9,6 +9,23 @@ let mobileModelLoadPumpScheduled = false;
 let modelViewerLoadPromise;
 let mobileViewerTuned = false;
 
+const localModelFiles = new Set([
+  'death_row_blue_razz_v3_redondeado.glb',
+  'death_row_tangerine_bomb.glb',
+  'death_row_wild_berrys_morado.glb',
+  'elux_astra_crazyberry.glb',
+  'elux_astra_morado.glb',
+  'elux_astra_pink_lemonade.glb',
+  'elux_astra_strawberryice.glb',
+  'fasta_cool_mint_cristal_azul_cielo.glb',
+  'fasta_perfect_peach_rosa_claro.glb',
+  'fasta_straw_shot_rojo_cristalino.glb',
+  'fasta_watermelon_rosa_cristalino.glb',
+  'fasta_watermelon_uv_corregido.glb',
+  'fasta_white_grape_cristal_corregido.glb',
+  'maycoin_3d_hd.glb',
+]);
+
 function tuneMobileModelViewer() {
   if (mobileViewerTuned) return;
 
@@ -104,6 +121,23 @@ export const is3DModelUrl = (url) => {
   const cleanUrl = url.split(/[?#]/)[0].toLowerCase();
   return cleanUrl.endsWith('.glb') || cleanUrl.endsWith('.gltf');
 };
+
+export function resolveLocalModelUrl(url) {
+  if (!url || typeof url !== 'string') return url;
+  if (url.startsWith('/models/')) return url;
+
+  try {
+    const parsedUrl = new URL(url, 'https://mysale.local');
+    const fileName = decodeURIComponent(parsedUrl.pathname.split('/').pop() ?? '');
+    if (localModelFiles.has(fileName.toLowerCase())) {
+      return `/models/${fileName}`;
+    }
+  } catch {
+    return url;
+  }
+
+  return url;
+}
 
 export function preload3DModel(url) {
   if (window.matchMedia('(max-width: 767px)').matches) return;

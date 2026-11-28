@@ -4,6 +4,7 @@ import {
   getMobileViewportSnapshot,
   is3DModelUrl,
   preloadModelViewer,
+  resolveLocalModelUrl,
   requestMobileModelLoadSlot,
   subscribeToMobileViewport,
 } from '../lib/modelMedia';
@@ -28,13 +29,14 @@ export default function ProductMedia({
   onError,
 }) {
   const storeLighting = useStoreSettings();
+  const resolvedSrc = resolveLocalModelUrl(src);
   const currentLighting = lighting ?? {
     exposure: storeLighting.modelExposure,
     toneMapping: storeLighting.modelToneMapping,
     shadowIntensity: storeLighting.modelShadowIntensity,
     shadowSoftness: storeLighting.modelShadowSoftness,
   };
-  const is3DModel = allow3D && is3DModelUrl(src);
+  const is3DModel = allow3D && is3DModelUrl(resolvedSrc);
   const isMobileViewport = useSyncExternalStore(
     subscribeToMobileViewport,
     getMobileViewportSnapshot,
@@ -44,22 +46,22 @@ export default function ProductMedia({
     && typeof IntersectionObserver !== 'undefined';
   const componentId = useId();
   const [observedViewport, setObservedViewport] = useState({
-    src,
+    src: resolvedSrc,
     shouldObserveViewport,
     isNear: !shouldObserveViewport,
   });
-  const isNearViewport = observedViewport.src === src
+  const isNearViewport = observedViewport.src === resolvedSrc
     && observedViewport.shouldObserveViewport === shouldObserveViewport
     ? observedViewport.isNear
     : !shouldObserveViewport;
-  const mobileLoadKey = `${componentId}:${src}`;
+  const mobileLoadKey = `${componentId}:${resolvedSrc}`;
   const mediaContainerRef = useRef(null);
   const modelViewerRef = useRef(null);
   const releaseMobileLoadSlotRef = useRef(null);
   const [grantedMobileLoadKey, setGrantedMobileLoadKey] = useState('');
   const [loadedModelSrc, setLoadedModelSrc] = useState('');
   const [modelViewerReady, setModelViewerReady] = useState(false);
-  const hasLoadedModel = loadedModelSrc === src;
+  const hasLoadedModel = loadedModelSrc === resolvedSrc;
   const hasMobileLoadSlot = grantedMobileLoadKey === mobileLoadKey;
 
   const canShowViewer = is3DModel
@@ -99,13 +101,13 @@ export default function ProductMedia({
     const observer = new IntersectionObserver(([entry]) => {
       setObservedViewport((current) => {
         if (
-          current.src === src
+          current.src === resolvedSrc
           && current.shouldObserveViewport === shouldObserveViewport
           && current.isNear === entry.isIntersecting
         ) return current;
 
         return {
-          src,
+          src: resolvedSrc,
           shouldObserveViewport,
           isNear: entry.isIntersecting,
         };
@@ -116,7 +118,7 @@ export default function ProductMedia({
     });
     observer.observe(container);
     return () => observer.disconnect();
-  }, [isMobileViewport, shouldObserveViewport, src]);
+  }, [isMobileViewport, resolvedSrc, shouldObserveViewport]);
 
   useEffect(() => {
     const viewer = modelViewerRef.current;
@@ -128,7 +130,7 @@ export default function ProductMedia({
       releaseMobileLoadSlotRef.current = null;
     };
     const handleLoad = () => {
-      setLoadedModelSrc(src);
+      setLoadedModelSrc(resolvedSrc);
       releaseLoadSlot();
     };
     const handleError = (event) => {
@@ -144,7 +146,7 @@ export default function ProductMedia({
       viewer.removeEventListener('load', handleLoad);
       viewer.removeEventListener('error', handleError);
     };
-  }, [modelViewerReady, mobileLoadKey, onError, src]);
+  }, [modelViewerReady, mobileLoadKey, onError, resolvedSrc]);
 
   useEffect(() => {
     if (
@@ -183,9 +185,9 @@ export default function ProductMedia({
     return (
       <div ref={mediaContainerRef} className={className}>
         <model-viewer
-          key={src}
+          key={resolvedSrc}
           ref={modelViewerRef}
-          src={src}
+          src={resolvedSrc}
           alt={alt}
           title={title}
           poster={poster}
@@ -213,7 +215,7 @@ export default function ProductMedia({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       title={title}
       className={className}
