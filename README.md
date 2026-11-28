@@ -36,7 +36,7 @@ La hora preferida, zona de entrega, cupón aplicado y medio de pago aparecen en 
 
 El envío inicial es `5.00` y se puede ajustar en **Dev → Configuración de tienda** junto con la moneda y el número de WhatsApp. El checkout requiere un número de WhatsApp configurado. Confirma moneda y costo de envío antes de procesar pedidos reales.
 
-Los modelos 3D publicados localmente se sirven desde `frontend/public/models/`. Cuando el catálogo todavía contiene una URL de Supabase para uno de esos archivos existentes, `resolveLocalModelUrl` redirige automáticamente la carga al archivo local, evitando descargar el modelo desde Storage. Los modelos Rodman aún deben usar sus URLs remotas hasta que sus archivos locales estén disponibles.
+Los modelos 3D publicados localmente se sirven desde `frontend/public/models/`. Cuando el catálogo todavía contiene una URL de Supabase para uno de esos archivos existentes, `resolveLocalModelUrl` redirige automáticamente la carga al archivo local, evitando descargar el modelo desde Storage. Esto también incluye los modelos de Rodman.
 
 La CLI de Supabase está incluida como dependencia de desarrollo del frontend. Las migraciones del directorio `supabase/migrations` están aplicadas en el proyecto enlazado. Para aplicar cambios futuros desde la raíz:
 

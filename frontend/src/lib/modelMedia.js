@@ -24,6 +24,10 @@ const localModelFiles = new Set([
   'fasta_watermelon_uv_corregido.glb',
   'fasta_white_grape_cristal_corregido.glb',
   'maycoin_3d_hd.glb',
+  'rodman_all_star_azul.glb',
+  'rodman_all_star_azul_final.glb',
+  'rodman_buzzer_beater_v7.glb',
+  'rodman_lush_ice_morado.glb',
 ]);
 
 function tuneMobileModelViewer() {
