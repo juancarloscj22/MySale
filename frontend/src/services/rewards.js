@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabaseClient';
 
 const pointsByUser = new Map();
+const pendingRewardLoads = new Map();
 
 const dispatchRewardsUpdated = (userId) => {
   window.dispatchEvent(new CustomEvent('mysale:rewards-updated', { detail: { userId } }));
@@ -86,21 +87,33 @@ export function setUserPoints(points, userId) {
   return next;
 }
 
-export async function loadUserRewards(userId) {
+export function loadUserRewards(userId) {
   if (!userId) return { points: 0 };
 
-  const { data, error } = await supabase
-    .from('user_reward_points')
-    .select('points')
-    .eq('user_id', userId)
-    .maybeSingle();
+  const pendingLoad = pendingRewardLoads.get(userId);
+  if (pendingLoad) return pendingLoad;
 
-  if (error) throw error;
+  const loadPromise = (async () => {
+    const { data, error } = await supabase
+      .from('user_reward_points')
+      .select('points')
+      .eq('user_id', userId)
+      .maybeSingle();
 
-  const points = Number(data?.points ?? 0);
-  pointsByUser.set(userId, points);
-  dispatchRewardsUpdated(userId);
-  return { points };
+    if (error) throw error;
+
+    const points = Number(data?.points ?? 0);
+    pointsByUser.set(userId, points);
+    dispatchRewardsUpdated(userId);
+    return { points };
+  })();
+  pendingRewardLoads.set(userId, loadPromise);
+
+  return loadPromise.finally(() => {
+    if (pendingRewardLoads.get(userId) === loadPromise) {
+      pendingRewardLoads.delete(userId);
+    }
+  });
 }
 
 export async function getProductRedemptions(userId) {

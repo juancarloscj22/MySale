@@ -6,7 +6,6 @@ import {
   preloadModelViewer,
   releaseRetainedMobileModelViewer,
   retainMobileModelViewer,
-  requestMobileModelViewerSlot,
   subscribeToMobileViewport,
   touchRetainedMobileModelViewer,
 } from '../lib/modelMedia';
@@ -23,7 +22,6 @@ export default function ProductMedia({
   interactive = true,
   autoRotate = true,
   allow3D = true,
-  mobileSlotExempt = false,
   retainMobileViewer = false,
   poster,
   lighting,
@@ -51,28 +49,22 @@ export default function ProductMedia({
     src,
     shouldObserveViewport,
     isNear: !shouldObserveViewport,
-    version: 0,
   });
   const isNearViewport = observedViewport.src === src
     && observedViewport.shouldObserveViewport === shouldObserveViewport
     ? observedViewport.isNear
     : !shouldObserveViewport;
-  const viewportVersion = observedViewport.src === src ? observedViewport.version : 0;
-  const mobileSlotKey = `${componentId}:${src}:${viewportVersion}`;
   const retainedModelKey = `${componentId}:${src}`;
   const mediaContainerRef = useRef(null);
   const isNearViewportRef = useRef(isNearViewport);
-  const [grantedMobileSlotKey, setGrantedMobileSlotKey] = useState('');
   const [loadedModelSrc, setLoadedModelSrc] = useState('');
   const [retainedModelViewerKey, setRetainedModelViewerKey] = useState('');
   const [modelViewerReady, setModelViewerReady] = useState(false);
-  const hasMobileSlot = grantedMobileSlotKey === mobileSlotKey;
   const hasLoadedModel = loadedModelSrc === src;
   const hasRetainedViewer = retainedModelViewerKey === retainedModelKey;
 
   const canShowViewer = is3DModel
-    && isNearViewport
-    && (!isMobileViewport || mobileSlotExempt || hasMobileSlot);
+    && isNearViewport;
   const shouldKeepMounted = isMobileViewport
     && retainMobileViewer
     && hasLoadedModel
@@ -123,7 +115,6 @@ export default function ProductMedia({
           src,
           shouldObserveViewport,
           isNear: entry.isIntersecting,
-          version: current.src === src ? current.version + 1 : 0,
         };
       });
     }, {
@@ -133,26 +124,6 @@ export default function ProductMedia({
     observer.observe(container);
     return () => observer.disconnect();
   }, [isMobileViewport, shouldObserveViewport, src]);
-
-  useEffect(() => {
-    if (!is3DModel || !isMobileViewport || mobileSlotExempt || !isNearViewport) return undefined;
-
-    let releaseSlot;
-    const cancelRequest = requestMobileModelViewerSlot((release) => {
-      releaseSlot = release;
-      setGrantedMobileSlotKey(mobileSlotKey);
-    });
-    return () => {
-      if (releaseSlot) {
-        releaseSlot();
-      } else {
-        cancelRequest();
-      }
-      setGrantedMobileSlotKey((current) => (
-        current === mobileSlotKey ? '' : current
-      ));
-    };
-  }, [is3DModel, isMobileViewport, isNearViewport, mobileSlotExempt, mobileSlotKey]);
 
   if (is3DModel) {
     if (!shouldMountViewer || !modelViewerReady) {
