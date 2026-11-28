@@ -63,6 +63,7 @@ export default function ProductMedia({
   const [grantedMobileSlotKey, setGrantedMobileSlotKey] = useState('');
   const [loadedModelSrc, setLoadedModelSrc] = useState('');
   const [retainedModelViewerKey, setRetainedModelViewerKey] = useState('');
+  const [modelViewerReady, setModelViewerReady] = useState(false);
   const hasMobileSlot = grantedMobileSlotKey === mobileSlotKey;
   const hasLoadedModel = loadedModelSrc === src;
   const hasRetainedViewer = retainedModelViewerKey === retainedModelKey;
@@ -81,7 +82,14 @@ export default function ProductMedia({
   }, [isNearViewport]);
 
   useEffect(() => {
-    if (shouldMountViewer) void preloadModelViewer();
+    if (!shouldMountViewer) return undefined;
+    let active = true;
+    preloadModelViewer().then((ready) => {
+      if (active) setModelViewerReady(ready);
+    });
+    return () => {
+      active = false;
+    };
   }, [shouldMountViewer]);
 
   useEffect(() => {
@@ -117,7 +125,7 @@ export default function ProductMedia({
         };
       });
     }, {
-      rootMargin: '120px 0px',
+      rootMargin: isMobileViewport ? '0px' : '120px 0px',
       threshold: isMobileViewport ? 0.15 : 0,
     });
     observer.observe(container);
@@ -145,7 +153,7 @@ export default function ProductMedia({
   }, [is3DModel, isMobileViewport, isNearViewport, mobileSlotExempt, mobileSlotKey]);
 
   if (is3DModel) {
-    if (!shouldMountViewer) {
+    if (!shouldMountViewer || !modelViewerReady) {
       return (
         <div ref={mediaContainerRef} className={className}>
           <div role="img" aria-label={alt} className="h-full w-full bg-slate-950" />
@@ -169,8 +177,8 @@ export default function ProductMedia({
           environment-image="neutral"
           exposure={Number(currentLighting.exposure)}
           tone-mapping={currentLighting.toneMapping}
-          shadow-intensity={String(currentLighting.shadowIntensity)}
-          shadow-softness={String(currentLighting.shadowSoftness)}
+          shadow-intensity={isMobileViewport ? '0' : String(currentLighting.shadowIntensity)}
+          shadow-softness={isMobileViewport ? '0' : String(currentLighting.shadowSoftness)}
           loading="eager"
           className="h-full w-full"
           onLoad={() => {
