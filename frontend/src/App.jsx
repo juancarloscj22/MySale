@@ -30,6 +30,7 @@ const Coupons = lazy(() => import('./views/admin/Coupons'));
 const Messages = lazy(() => import('./views/admin/Messages'));
 const DevConsole = lazy(() => import('./views/dev/DevConsole'));
 const ConfigSettings = lazy(() => import('./views/dev/ConfigSettings'));
+const ModelLighting = lazy(() => import('./views/dev/ModelLighting'));
 
 function StorefrontColorTheme({ children }) {
   return <div className="storefront-color-theme">{children}</div>;
@@ -242,6 +243,18 @@ function Storefront() {
                   <DeveloperRoute>
                     <div className="developer-section">
                       <ConfigSettings />
+                    </div>
+                  </DeveloperRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dev/3d-lighting"
+              element={
+                <ProtectedRoute>
+                  <DeveloperRoute>
+                    <div className="developer-section">
+                      <ModelLighting />
                     </div>
                   </DeveloperRoute>
                 </ProtectedRoute>

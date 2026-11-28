@@ -30,7 +30,13 @@ const isHttpUrl = (value) => {
 };
 
 export default function ConfigSettings() {
-  const { refreshStoreSettings } = useStoreSettings();
+  const {
+    refreshStoreSettings,
+    modelExposure,
+    modelToneMapping,
+    modelShadowIntensity,
+    modelShadowSoftness,
+  } = useStoreSettings();
   const [settings, setSettings] = useState(initialSettings);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -339,8 +345,10 @@ export default function ConfigSettings() {
                   rotation-per-second="12deg"
                   camera-controls
                   environment-image="neutral"
-                  exposure="1.15"
-                  shadow-intensity="1.2"
+                  exposure={String(modelExposure)}
+                  tone-mapping={modelToneMapping}
+                  shadow-intensity={String(modelShadowIntensity)}
+                  shadow-softness={String(modelShadowSoftness)}
                   style={{ width: '100%', height: '100%', backgroundColor: 'transparent' }}
                 />
               </div>

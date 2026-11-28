@@ -89,8 +89,8 @@ export default function Navbar() {
               state={!user && item.to === '/recompensas' ? { from: item.to } : undefined}
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               className={({ isActive }) =>
-                `inline-flex items-center gap-2 text-base font-medium transition ${
-                  isActive ? 'text-emerald-600' : 'text-slate-600 hover:text-slate-900'
+                `primary-nav-link inline-flex items-center gap-2 text-base font-medium transition ${
+                  isActive ? 'is-active text-emerald-600' : 'text-slate-600 hover:text-slate-900'
                 }`
               }
             >
@@ -107,7 +107,7 @@ export default function Navbar() {
               Cerrar sesión
             </button>
           ) : (
-            <NavLink to="/auth" className="text-base font-medium text-slate-600 hover:text-slate-900">
+            <NavLink to="/auth" className="primary-nav-link text-base font-medium text-slate-600 hover:text-slate-900">
               Acceso
             </NavLink>
           )}
@@ -171,8 +171,8 @@ export default function Navbar() {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 className={({ isActive }) =>
-                  `flex items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                    isActive ? 'bg-[#228B22] text-emerald-700' : 'text-slate-700 hover:bg-[#228B22]'
+                  `mobile-nav-link flex items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                    isActive ? 'is-active' : ''
                   }`
                 }
               >
@@ -196,7 +196,7 @@ export default function Navbar() {
               <NavLink
                 to="/auth"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-[#228B22]"
+                className="mobile-nav-link rounded-xl px-4 py-3 text-sm font-semibold"
               >
                 Acceso
               </NavLink>

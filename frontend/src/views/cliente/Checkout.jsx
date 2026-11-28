@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import { useCart } from '../../context/useCart';
+import ProductMedia from '../../components/ProductMedia';
 import { buildOrderMessage, buildWhatsAppUrl } from '../../lib/whatsapp';
 import { deliveryLocationRequest, paymentMethods } from '../../lib/orderOptions';
 import { createOrder, getCheckoutSettings, validateCoupon } from '../../services/orders';
@@ -269,7 +270,12 @@ export default function Checkout() {
           <div className="space-y-4">
             {items.map((item) => (
               <div key={item.cartKey ?? item.id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <img src={item.flavor_image_url || item.image} alt={`${item.name}${item.flavor ? ` - ${item.flavor}` : ''}`} className="h-24 w-24 rounded-xl object-cover" />
+                <ProductMedia
+                  src={item.flavor_image_url || item.image}
+                  alt={`${item.name}${item.flavor ? ` - ${item.flavor}` : ''}`}
+                  interactive={false}
+                  className="h-24 w-24 rounded-xl object-cover"
+                />
                 <div className="min-w-32 flex-1">
                   <h2 className="text-lg font-bold text-slate-900">{item.name}</h2>
                   {item.is_bundle ? (

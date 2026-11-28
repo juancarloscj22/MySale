@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useStoreSettings } from '../context/useStoreSettings';
 
 let modelViewerLoadPromise;
 
@@ -28,7 +29,16 @@ export default function ProductMedia({
   className = '',
   interactive = true,
   poster,
+  lighting,
+  rotationPerSecond,
 }) {
+  const storeLighting = useStoreSettings();
+  const currentLighting = lighting ?? {
+    exposure: storeLighting.modelExposure,
+    toneMapping: storeLighting.modelToneMapping,
+    shadowIntensity: storeLighting.modelShadowIntensity,
+    shadowSoftness: storeLighting.modelShadowSoftness,
+  };
   const is3DModel = is3DModelUrl(src);
 
   useEffect(() => {
@@ -42,9 +52,14 @@ export default function ProductMedia({
         alt={alt}
         poster={poster}
         auto-rotate
+        rotation-per-second={rotationPerSecond}
         camera-controls={interactive ? true : undefined}
         interaction-prompt={interactive ? 'auto' : 'none'}
-        shadow-intensity="0.8"
+        environment-image="neutral"
+        exposure={Number(currentLighting.exposure)}
+        tone-mapping={currentLighting.toneMapping}
+        shadow-intensity={String(currentLighting.shadowIntensity)}
+        shadow-softness={String(currentLighting.shadowSoftness)}
         loading="lazy"
         className={className}
         style={{ width: '100%', display: 'block', backgroundColor: 'transparent' }}

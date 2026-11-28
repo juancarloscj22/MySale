@@ -24,6 +24,12 @@ const tools = [
     status: 'Disponible',
   },
   {
+    to: '/dev/3d-lighting',
+    title: 'Iluminación 3D',
+    description: 'Ajustar exposición, tono y sombras con una vista previa de un producto.',
+    status: 'Disponible',
+  },
+  {
     to: '/admin/orders',
     title: 'Pedidos',
     description: 'Consultar pedidos guardados y actualizar su estado desde el panel administrativo.',
@@ -161,7 +167,7 @@ export default function DevConsole() {
             <Link
               key={tool.to}
               to={tool.to}
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
+              className="developer-tool-card rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition"
             >
               <div className="flex items-start justify-between gap-3">
                 <h3 className="text-lg font-bold text-slate-900">{tool.title}</h3>
@@ -170,7 +176,7 @@ export default function DevConsole() {
                 </span>
               </div>
               <p className="mt-3 text-sm leading-6 text-slate-600">{tool.description}</p>
-              <span className="mt-5 inline-flex text-sm font-semibold text-emerald-700">
+              <span className="developer-tool-action mt-5 inline-flex text-sm font-semibold text-emerald-700">
                 Abrir herramienta <span aria-hidden="true" className="ml-2">→</span>
               </span>
             </Link>

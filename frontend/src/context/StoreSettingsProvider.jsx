@@ -13,6 +13,10 @@ const defaults = {
   buttonBackgroundImageUrl: '',
   rewardsBalanceImageUrl: '',
   homeModelUrl: '',
+  modelExposure: 0.75,
+  modelToneMapping: 'aces',
+  modelShadowIntensity: 0.8,
+  modelShadowSoftness: 0.8,
 };
 
 export function StoreSettingsProvider({ children }) {
@@ -22,7 +26,7 @@ export function StoreSettingsProvider({ children }) {
     const { data, error } = await supabase
       .from('site_settings')
       .select(
-        'store_name, whatsapp_number, currency_code, logo_url, banner_url, product_card_background_image_url, navbar_background_image_url, button_background_image_url, rewards_balance_image_url, home_model_url',
+        'store_name, whatsapp_number, currency_code, logo_url, banner_url, product_card_background_image_url, navbar_background_image_url, button_background_image_url, rewards_balance_image_url, home_model_url, model_exposure, model_tone_mapping, model_shadow_intensity, model_shadow_softness',
       )
       .eq('id', true)
       .single();
@@ -40,6 +44,10 @@ export function StoreSettingsProvider({ children }) {
       buttonBackgroundImageUrl: data.button_background_image_url?.trim() || '',
       rewardsBalanceImageUrl: data.rewards_balance_image_url?.trim() || '',
       homeModelUrl: data.home_model_url?.trim() || '',
+      modelExposure: Number(data.model_exposure),
+      modelToneMapping: data.model_tone_mapping,
+      modelShadowIntensity: Number(data.model_shadow_intensity),
+      modelShadowSoftness: Number(data.model_shadow_softness),
     });
   }, []);
 
