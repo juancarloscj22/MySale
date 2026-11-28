@@ -7,6 +7,7 @@ export const is3DModelUrl = (url) => {
 };
 
 export function preload3DModel(url) {
+  if (window.matchMedia('(max-width: 767px)').matches) return;
   if (!is3DModelUrl(url) || prefetchedModelUrls.has(url)) return;
 
   const link = document.createElement('link');
