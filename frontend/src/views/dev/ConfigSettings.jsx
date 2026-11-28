@@ -116,16 +116,25 @@ export default function ConfigSettings() {
     setMessage('');
 
     const shippingFee = Number(settings.shipping_fee);
+    if (!settings.store_name.trim()) {
+      setSaving(false);
+      setError('El nombre de la tienda es obligatorio.');
+      return;
+    }
     if (!Number.isFinite(shippingFee) || shippingFee < 0) {
       setSaving(false);
       setError('El costo de envío debe ser un número válido mayor o igual a cero.');
       return;
     }
-    if (is3DModelUrl(settings.logo_url) || is3DModelUrl(settings.rewards_balance_image_url)) {
+    if (!/^[A-Za-z]{3}$/.test(settings.currency_code.trim())) {
       setSaving(false);
-      setError('El logotipo y la imagen de recompensas deben ser imágenes; no se aceptan modelos 3D.');
+      setError('La moneda debe ser un código ISO de tres letras, por ejemplo MXN.');
       return;
     }
+    const hasLegacy3DImageUrl = (
+      is3DModelUrl(settings.logo_url)
+      || is3DModelUrl(settings.rewards_balance_image_url)
+    );
     const imageUrls = [
       settings.logo_url,
       settings.banner_url,
@@ -140,42 +149,55 @@ export default function ConfigSettings() {
       setError('Las URLs del logotipo, banner, fondos y modelo 3D deben usar HTTP o HTTPS.');
       return;
     }
-    const { data, error: saveError } = await supabase
-      .from('site_settings')
-      .update({
+    try {
+      const updates = {
         whatsapp_number: settings.whatsapp_number.trim() || null,
         store_name: settings.store_name.trim(),
-        logo_url: settings.logo_url.trim() || null,
         banner_url: settings.banner_url.trim() || null,
         product_card_background_image_url: settings.product_card_background_image_url.trim() || null,
         navbar_background_image_url: settings.navbar_background_image_url.trim() || null,
         button_background_image_url: settings.button_background_image_url.trim() || null,
-        rewards_balance_image_url: settings.rewards_balance_image_url.trim() || null,
         home_model_url: settings.home_model_url.trim() || null,
         whatsapp_message: settings.whatsapp_message.trim() || null,
         currency_code: settings.currency_code.trim().toUpperCase(),
         shipping_fee: shippingFee,
-      })
-      .eq('id', true)
-      .select('id')
-      .single();
+        ...(!is3DModelUrl(settings.logo_url) && {
+          logo_url: settings.logo_url.trim() || null,
+        }),
+        ...(!is3DModelUrl(settings.rewards_balance_image_url) && {
+          rewards_balance_image_url: settings.rewards_balance_image_url.trim() || null,
+        }),
+      };
+      const { data, error: saveError } = await supabase
+        .from('site_settings')
+        .update(updates)
+        .eq('id', true)
+        .select('id')
+        .single();
 
-    setSaving(false);
-    if (saveError) {
-      setError(saveError.message);
-      return;
+      if (saveError) {
+        setError(saveError.message);
+        return;
+      }
+      if (!data) {
+        setError('No se actualizó la configuración. Verifica que tu rol tenga permiso para modificarla.');
+        return;
+      }
+
+      try {
+        await refreshStoreSettings();
+      } catch (refreshError) {
+        setError(`La configuración se guardó, pero no se actualizó en la tienda: ${refreshError.message}`);
+        return;
+      }
+      setMessage(hasLegacy3DImageUrl
+        ? 'Configuración guardada. Las URLs 3D antiguas de logotipo o recompensas se conservaron sin cambios; reemplázalas o bórralas para quitar los avisos.'
+        : 'Configuración guardada.');
+    } catch (saveError) {
+      setError(`No se pudo guardar la configuración: ${saveError.message}`);
+    } finally {
+      setSaving(false);
     }
-    if (!data) {
-      setError('No se actualizó la configuración. Verifica que tu rol tenga permiso para modificarla.');
-      return;
-    }
-    try {
-      await refreshStoreSettings();
-    } catch (refreshError) {
-      setError(`La configuración se guardó, pero no se actualizó en la tienda: ${refreshError.message}`);
-      return;
-    }
-    setMessage('Configuración guardada.');
   };
 
   if (loading) {
@@ -191,7 +213,7 @@ export default function ConfigSettings() {
       {error && <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-red-700">No se pudo completar la operación: {error}</p>}
       {message && <p role="status" className="mt-6 rounded-xl bg-emerald-50 p-4 text-emerald-800">{message}</p>}
 
-      <form onSubmit={handleSave} className="mt-8 space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <form noValidate onSubmit={handleSave} className="mt-8 space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="grid gap-5 md:grid-cols-2">
           <label className="block">
             <span className="mb-2 block text-sm font-semibold text-slate-700">Nombre de la tienda *</span>

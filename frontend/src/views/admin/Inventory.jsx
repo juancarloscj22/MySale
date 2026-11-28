@@ -20,6 +20,15 @@ const emptyForm = {
 const inputClass =
   'w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-emerald-500';
 
+const isHttpUrl = (value) => {
+  if (!value.trim()) return true;
+  try {
+    return ['http:', 'https:'].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+};
+
 export default function Inventory() {
   const { profile } = useAuth();
   const [products, setProducts] = useState([]);
@@ -103,6 +112,7 @@ export default function Inventory() {
   };
 
   const openEditForm = (product) => {
+    const productModelUrl = is3DModelUrl(product.image_url) ? product.image_url : '';
     setForm({
       id: product.id,
       name: product.name,
@@ -112,11 +122,15 @@ export default function Inventory() {
       reward_points_cost: String(product.reward_points_cost ?? product.rewardPointsCost ?? 100),
       flavors: product.flavors.map((flavor) => ({
         ...flavor,
+        image_url: is3DModelUrl(flavor.image_url) ? '' : flavor.image_url ?? '',
+        model_url: flavor.model_url
+          || (is3DModelUrl(flavor.image_url) ? flavor.image_url : '')
+          || productModelUrl,
         stock: String(flavor.stock),
       })),
       nicotine: product.nicotine ?? '',
       puffs: product.puffs ?? '',
-      image_url: product.image_url ?? '',
+      image_url: productModelUrl ? '' : product.image_url ?? '',
       active: product.active,
     });
     setFormError('');
@@ -135,6 +149,18 @@ export default function Inventory() {
     const rewardPointsCost = Number(form.reward_points_cost);
     const puffs = form.puffs === '' ? null : Number(form.puffs);
     const activeFlavors = form.flavors.filter((flavor) => flavor.active);
+    const legacyProductModelUrl = is3DModelUrl(form.image_url) ? form.image_url.trim() : '';
+    const productImageUrl = legacyProductModelUrl ? '' : form.image_url.trim();
+    const flavorsToSave = form.flavors.map((flavor) => {
+      const legacyFlavorModelUrl = is3DModelUrl(flavor.image_url) ? flavor.image_url.trim() : '';
+      return {
+        ...flavor,
+        image_url: legacyFlavorModelUrl ? '' : flavor.image_url.trim(),
+        model_url: flavor.model_url?.trim()
+          || legacyFlavorModelUrl
+          || legacyProductModelUrl,
+      };
+    });
 
     if (!form.name.trim()) {
       setFormError('El nombre del producto es obligatorio.');
@@ -170,19 +196,44 @@ export default function Inventory() {
       return;
     }
     if (
-      is3DModelUrl(form.image_url)
-      || form.flavors.some((flavor) => is3DModelUrl(flavor.image_url))
+      !isHttpUrl(productImageUrl)
+      || flavorsToSave.some((flavor) => (
+        !isHttpUrl(flavor.image_url)
+        || !isHttpUrl(flavor.model_url)
+      ))
     ) {
-      setFormError('Las imágenes deben ser archivos de imagen. Coloca los modelos 3D en el campo de modelo del sabor.');
+      setFormError('Las URLs de imagen y de modelo deben ser URLs válidas que comiencen con HTTP o HTTPS.');
+      return;
+    }
+    if (
+      productImageUrl.length > 2048
+      || flavorsToSave.some((flavor) => (
+        flavor.image_url.length > 2048
+        || flavor.model_url.length > 2048
+      ))
+    ) {
+      setFormError('Cada URL debe tener como máximo 2048 caracteres.');
+      return;
+    }
+    if (flavorsToSave.some((flavor) => flavor.model_url && !is3DModelUrl(flavor.model_url))) {
+      setFormError('La URL del modelo 3D debe terminar en .glb o .gltf.');
       return;
     }
 
     setSaving(true);
     try {
-      await saveProduct(form);
+      await saveProduct({
+        ...form,
+        image_url: productImageUrl,
+        flavors: flavorsToSave,
+      });
       setFormOpen(false);
       setForm(emptyForm);
-      setMessage(form.id ? 'Producto actualizado.' : 'Producto creado.');
+      setMessage(legacyProductModelUrl || flavorsToSave.some((flavor, index) => (
+        is3DModelUrl(form.flavors[index].image_url)
+      ))
+        ? 'Producto guardado; los modelos que estaban en campos de imagen se movieron al campo 3D de cada sabor.'
+        : form.id ? 'Producto actualizado.' : 'Producto creado.');
       await refreshProducts();
     } catch (saveError) {
       setFormError(saveError.message);
@@ -248,7 +299,7 @@ export default function Inventory() {
       {error && <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-red-700">No se pudo completar la operación: {error}</p>}
 
       {formOpen && (
-        <form onSubmit={handleSave} className="mt-8 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <form noValidate onSubmit={handleSave} className="mt-8 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between gap-4">
             <h2 className="text-2xl font-bold text-slate-900">{form.id ? 'Editar producto' : 'Crear producto'}</h2>
             <button type="button" onClick={() => setFormOpen(false)} className="text-sm font-semibold text-slate-500 hover:text-slate-900">
