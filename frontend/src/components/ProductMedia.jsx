@@ -1,6 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { useStoreSettings } from '../context/useStoreSettings';
-import { is3DModelUrl } from '../lib/modelMedia';
+import {
+  getMobileViewportSnapshot,
+  is3DModelUrl,
+  requestMobileModelViewerSlot,
+  subscribeToMobileViewport,
+} from '../lib/modelMedia';
 
 let modelViewerLoadPromise;
 const loadModelViewer = () => {
@@ -37,15 +42,29 @@ export default function ProductMedia({
     shadowSoftness: storeLighting.modelShadowSoftness,
   };
   const is3DModel = is3DModelUrl(src);
-  const shouldObserveViewport = is3DModel && typeof IntersectionObserver !== 'undefined';
+  const isMobileViewport = useSyncExternalStore(
+    subscribeToMobileViewport,
+    getMobileViewportSnapshot,
+    getMobileViewportSnapshot,
+  );
+  const shouldObserveViewport = is3DModel
+    && typeof IntersectionObserver !== 'undefined';
+  const componentId = useId();
   const [observedViewport, setObservedViewport] = useState({
     src,
+    shouldObserveViewport,
     isNear: !shouldObserveViewport,
+    version: 0,
   });
   const isNearViewport = observedViewport.src === src
+    && observedViewport.shouldObserveViewport === shouldObserveViewport
     ? observedViewport.isNear
     : !shouldObserveViewport;
+  const viewportVersion = observedViewport.src === src ? observedViewport.version : 0;
+  const mobileSlotKey = `${componentId}:${src}:${viewportVersion}`;
   const mediaContainerRef = useRef(null);
+  const [grantedMobileSlotKey, setGrantedMobileSlotKey] = useState('');
+  const hasMobileSlot = grantedMobileSlotKey === mobileSlotKey;
 
   useEffect(() => {
     if (is3DModel) void loadModelViewer();
@@ -57,21 +76,40 @@ export default function ProductMedia({
     if (!container) return undefined;
 
     const observer = new IntersectionObserver(([entry]) => {
-      setObservedViewport({ src, isNear: entry.isIntersecting });
+      setObservedViewport((current) => {
+        if (
+          current.src === src
+          && current.shouldObserveViewport === shouldObserveViewport
+          && current.isNear === entry.isIntersecting
+        ) return current;
+
+        return {
+          src,
+          shouldObserveViewport,
+          isNear: entry.isIntersecting,
+          version: current.src === src ? current.version + 1 : 0,
+        };
+      });
     }, { rootMargin: '120px 0px' });
     observer.observe(container);
     return () => observer.disconnect();
   }, [shouldObserveViewport, src]);
 
+  useEffect(() => {
+    if (!is3DModel || !isMobileViewport || !isNearViewport) return undefined;
+
+    const cancelRequest = requestMobileModelViewerSlot(() => {
+      setGrantedMobileSlotKey(mobileSlotKey);
+    });
+    return cancelRequest;
+  }, [is3DModel, isMobileViewport, isNearViewport, mobileSlotKey]);
+
   if (is3DModel) {
-    if (!isNearViewport) {
+    if (!isNearViewport || (isMobileViewport && !hasMobileSlot)) {
       return (
-        <div
-          ref={mediaContainerRef}
-          role="img"
-          aria-label={alt}
-          className={className}
-        />
+        <div ref={mediaContainerRef} className={className}>
+          <div role="img" aria-label={alt} className="h-full w-full bg-slate-950" />
+        </div>
       );
     }
 
@@ -93,7 +131,7 @@ export default function ProductMedia({
           tone-mapping={currentLighting.toneMapping}
           shadow-intensity={String(currentLighting.shadowIntensity)}
           shadow-softness={String(currentLighting.shadowSoftness)}
-          loading="lazy"
+          loading="eager"
           className="h-full w-full"
           onError={onError}
           style={{ display: 'block', backgroundColor: 'transparent' }}
