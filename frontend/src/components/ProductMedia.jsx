@@ -66,9 +66,13 @@ export default function ProductMedia({
   const [grantedMobileSlotKey, setGrantedMobileSlotKey] = useState('');
   const hasMobileSlot = grantedMobileSlotKey === mobileSlotKey;
 
+  const shouldRenderViewer = is3DModel
+    && isNearViewport
+    && (!isMobileViewport || hasMobileSlot);
+
   useEffect(() => {
-    if (is3DModel) void loadModelViewer();
-  }, [is3DModel]);
+    if (shouldRenderViewer) void loadModelViewer();
+  }, [shouldRenderViewer]);
 
   useEffect(() => {
     if (!shouldObserveViewport) return undefined;
@@ -90,10 +94,13 @@ export default function ProductMedia({
           version: current.src === src ? current.version + 1 : 0,
         };
       });
-    }, { rootMargin: '120px 0px' });
+    }, {
+      rootMargin: isMobileViewport ? '0px' : '120px 0px',
+      threshold: isMobileViewport ? 0.15 : 0,
+    });
     observer.observe(container);
     return () => observer.disconnect();
-  }, [shouldObserveViewport, src]);
+  }, [isMobileViewport, shouldObserveViewport, src]);
 
   useEffect(() => {
     if (!is3DModel || !isMobileViewport || !isNearViewport) return undefined;
@@ -105,7 +112,7 @@ export default function ProductMedia({
   }, [is3DModel, isMobileViewport, isNearViewport, mobileSlotKey]);
 
   if (is3DModel) {
-    if (!isNearViewport || (isMobileViewport && !hasMobileSlot)) {
+    if (!shouldRenderViewer) {
       return (
         <div ref={mediaContainerRef} className={className}>
           <div role="img" aria-label={alt} className="h-full w-full bg-slate-950" />

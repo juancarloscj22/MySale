@@ -2,7 +2,7 @@ const prefetchedModelUrls = new Set();
 const mobileViewportQuery = typeof window === 'undefined'
   ? null
   : window.matchMedia('(max-width: 767px)');
-const maxMobileModelViewers = 2;
+const maxMobileModelViewers = 1;
 let activeMobileModelViewers = 0;
 const mobileModelViewerQueue = [];
 
