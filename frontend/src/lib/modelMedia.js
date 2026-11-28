@@ -2,7 +2,7 @@ const prefetchedModelUrls = new Set();
 const mobileViewportQuery = typeof window === 'undefined'
   ? null
   : window.matchMedia('(max-width: 767px)');
-const maxMobileModelViewers = 1;
+const maxMobileModelViewers = Number.POSITIVE_INFINITY;
 let activeMobileModelViewers = 0;
 const mobileModelViewerQueue = [];
 const retainedMobileModelViewers = new Map();
@@ -19,7 +19,7 @@ function tuneMobileModelViewer() {
   }
 
   viewerElement.modelCacheSize = maxRetainedMobileModelViewers;
-  viewerElement.minimumRenderScale = 0.4;
+  viewerElement.minimumRenderScale = 0.25;
   mobileViewerTuned = true;
 }
 
