@@ -156,8 +156,8 @@ export default function Inventory() {
       return {
         ...flavor,
         image_url: legacyFlavorModelUrl ? '' : flavor.image_url.trim(),
-        model_url: flavor.model_url?.trim()
-          || legacyFlavorModelUrl
+        model_url: legacyFlavorModelUrl
+          || flavor.model_url?.trim()
           || legacyProductModelUrl,
       };
     });
@@ -345,7 +345,7 @@ export default function Inventory() {
             <label className="block md:col-span-2">
               <span className="mb-2 block text-sm font-semibold text-slate-700">URL de imagen del producto</span>
               <input name="image_url" type="url" value={form.image_url} onChange={updateForm} className={inputClass} placeholder="https://" />
-              <span className="mt-1 block text-xs text-slate-500">Usa una imagen. Los modelos 3D se configuran por sabor y solo se muestran en la ficha del producto.</span>
+              <span className="mt-1 block text-xs text-slate-500">Acepta imágenes y modelos .glb/.gltf; el modelo será predeterminado para sabores sin uno propio.</span>
             </label>
             <label className="block md:col-span-2">
               <span className="mb-2 block text-sm font-semibold text-slate-700">Descripción</span>
@@ -390,7 +390,7 @@ export default function Inventory() {
                       className={inputClass}
                       placeholder="https://"
                     />
-                    <span className="mt-1 block text-xs text-slate-500">Imagen fija para el catálogo; no admite archivos .glb/.gltf.</span>
+                    <span className="mt-1 block text-xs text-slate-500">Acepta una imagen o un modelo .glb/.gltf para este sabor.</span>
                   </label>
                   <label className="block sm:col-span-2">
                     <span className="mb-1 block text-xs font-semibold text-slate-500">URL del modelo 3D del sabor (opcional)</span>
@@ -403,7 +403,7 @@ export default function Inventory() {
                       className={inputClass}
                       placeholder="https://.../modelo.glb"
                     />
-                    <span className="mt-1 block text-xs text-slate-500">Se muestra únicamente al abrir la ficha del producto. Acepta .glb o .gltf.</span>
+                    <span className="mt-1 block text-xs text-slate-500">Se muestra en las tarjetas del catálogo y en la ficha del producto. Acepta .glb o .gltf.</span>
                   </label>
                   {flavor.active ? (
                     <button type="button" onClick={() => removeFlavor(index)} className="self-end rounded-full border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 sm:col-start-3 sm:row-start-1">

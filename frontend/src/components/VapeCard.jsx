@@ -30,11 +30,12 @@ export default function VapeCard({ product, acceptingOrders }) {
       <Link to={`/product/${product.id}`} className="block overflow-hidden">
         <div className="relative">
           <ProductMedia
-            src={selectedFlavor?.image_url || product.image}
+            src={selectedFlavor?.model_url || selectedFlavor?.image_url || product.image}
             alt={selectedFlavor ? `${product.name} - ${selectedFlavor.flavor}` : product.name}
             interactive={false}
-            autoRotate={false}
-            allow3D={false}
+            autoRotate
+            rotationPerSecond="12deg"
+            orientation="45deg 0deg 0deg"
             className="block h-48 w-full max-w-full object-cover transition duration-300 group-hover:scale-105 sm:h-52 lg:h-56"
           />
           {product.discount_percent > 0 && (

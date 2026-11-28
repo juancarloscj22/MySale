@@ -1,11 +1,9 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useStoreSettings } from '../context/useStoreSettings';
 import {
   getMobileViewportSnapshot,
   is3DModelUrl,
   preloadModelViewer,
-  resolveLocalModelUrl,
-  requestMobileModelLoadSlot,
   subscribeToMobileViewport,
 } from '../lib/modelMedia';
 
@@ -28,14 +26,13 @@ export default function ProductMedia({
   onError,
 }) {
   const storeLighting = useStoreSettings();
-  const resolvedSrc = resolveLocalModelUrl(src);
   const currentLighting = lighting ?? {
     exposure: storeLighting.modelExposure,
     toneMapping: storeLighting.modelToneMapping,
     shadowIntensity: storeLighting.modelShadowIntensity,
     shadowSoftness: storeLighting.modelShadowSoftness,
   };
-  const is3DModel = allow3D && is3DModelUrl(resolvedSrc);
+  const is3DModel = allow3D && is3DModelUrl(src);
   const isMobileViewport = useSyncExternalStore(
     subscribeToMobileViewport,
     getMobileViewportSnapshot,
@@ -43,29 +40,19 @@ export default function ProductMedia({
   );
   const shouldObserveViewport = is3DModel
     && typeof IntersectionObserver !== 'undefined';
-  const componentId = useId();
   const [observedViewport, setObservedViewport] = useState({
-    src: resolvedSrc,
+    src,
     shouldObserveViewport,
     isNear: !shouldObserveViewport,
   });
-  const isNearViewport = observedViewport.src === resolvedSrc
+  const isNearViewport = observedViewport.src === src
     && observedViewport.shouldObserveViewport === shouldObserveViewport
     ? observedViewport.isNear
     : !shouldObserveViewport;
-  const mobileLoadKey = `${componentId}:${resolvedSrc}`;
   const mediaContainerRef = useRef(null);
   const modelViewerRef = useRef(null);
-  const releaseMobileLoadSlotRef = useRef(null);
-  const [grantedMobileLoadKey, setGrantedMobileLoadKey] = useState('');
-  const [loadedModelSrc, setLoadedModelSrc] = useState('');
   const [modelViewerReady, setModelViewerReady] = useState(false);
-  const hasLoadedModel = loadedModelSrc === resolvedSrc;
-  const hasMobileLoadSlot = grantedMobileLoadKey === mobileLoadKey;
-
-  const canShowViewer = is3DModel
-    && isNearViewport
-    && (!isMobileViewport || hasLoadedModel || hasMobileLoadSlot);
+  const canShowViewer = is3DModel && isNearViewport;
   const shouldMountViewer = canShowViewer;
 
   useEffect(() => {
@@ -74,20 +61,11 @@ export default function ProductMedia({
     preloadModelViewer().then((ready) => {
       if (!active) return;
       setModelViewerReady(ready);
-      if (!ready) {
-        if (releaseMobileLoadSlotRef.current?.key === mobileLoadKey) {
-          releaseMobileLoadSlotRef.current.release();
-          releaseMobileLoadSlotRef.current = null;
-        }
-        setGrantedMobileLoadKey((current) => (
-          current === mobileLoadKey ? '' : current
-        ));
-      }
     });
     return () => {
       active = false;
     };
-  }, [mobileLoadKey, shouldMountViewer]);
+  }, [shouldMountViewer]);
 
   useEffect(() => {
     if (!shouldObserveViewport) return undefined;
@@ -97,77 +75,37 @@ export default function ProductMedia({
     const observer = new IntersectionObserver(([entry]) => {
       setObservedViewport((current) => {
         if (
-          current.src === resolvedSrc
+          current.src === src
           && current.shouldObserveViewport === shouldObserveViewport
           && current.isNear === entry.isIntersecting
         ) return current;
 
         return {
-          src: resolvedSrc,
+          src,
           shouldObserveViewport,
           isNear: entry.isIntersecting,
         };
       });
     }, {
       rootMargin: isMobileViewport ? '0px' : '120px 0px',
-      threshold: isMobileViewport ? 0.15 : 0,
+      threshold: 0,
     });
     observer.observe(container);
     return () => observer.disconnect();
-  }, [isMobileViewport, resolvedSrc, shouldObserveViewport]);
+  }, [isMobileViewport, src, shouldObserveViewport]);
 
   useEffect(() => {
     const viewer = modelViewerRef.current;
     if (!viewer) return undefined;
 
-    const releaseLoadSlot = () => {
-      if (releaseMobileLoadSlotRef.current?.key !== mobileLoadKey) return;
-      releaseMobileLoadSlotRef.current.release();
-      releaseMobileLoadSlotRef.current = null;
-    };
-    const handleLoad = () => {
-      setLoadedModelSrc(resolvedSrc);
-      releaseLoadSlot();
-    };
-    const handleError = (event) => {
-      releaseLoadSlot();
-      onError?.(event);
-    };
+    const handleError = (event) => onError?.(event);
 
-    viewer.addEventListener('load', handleLoad);
     viewer.addEventListener('error', handleError);
-    if (viewer.loaded) handleLoad();
 
     return () => {
-      viewer.removeEventListener('load', handleLoad);
       viewer.removeEventListener('error', handleError);
     };
-  }, [modelViewerReady, mobileLoadKey, onError, resolvedSrc]);
-
-  useEffect(() => {
-    if (
-      !is3DModel
-      || !isMobileViewport
-      || !isNearViewport
-      || hasLoadedModel
-    ) return undefined;
-
-    const cancelRequest = requestMobileModelLoadSlot((release) => {
-      releaseMobileLoadSlotRef.current = { key: mobileLoadKey, release };
-      setGrantedMobileLoadKey(mobileLoadKey);
-    });
-
-    return () => {
-      if (releaseMobileLoadSlotRef.current?.key === mobileLoadKey) {
-        releaseMobileLoadSlotRef.current.release();
-        releaseMobileLoadSlotRef.current = null;
-      }
-      cancelRequest();
-      setGrantedMobileLoadKey((current) => (
-        current === mobileLoadKey ? '' : current
-      ));
-    };
-  }, [hasLoadedModel, is3DModel, isMobileViewport, isNearViewport, mobileLoadKey]);
+  }, [modelViewerReady, onError, src]);
 
   if (is3DModel) {
     if (!shouldMountViewer || !modelViewerReady) {
@@ -181,9 +119,9 @@ export default function ProductMedia({
     return (
       <div ref={mediaContainerRef} className={className}>
         <model-viewer
-          key={resolvedSrc}
+          key={src}
           ref={modelViewerRef}
-          src={resolvedSrc}
+          src={src}
           alt={alt}
           title={title}
           poster={poster}
@@ -211,7 +149,7 @@ export default function ProductMedia({
 
   return (
     <img
-      src={resolvedSrc}
+      src={src}
       alt={alt}
       title={title}
       className={className}
