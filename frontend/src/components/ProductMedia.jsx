@@ -3,20 +3,13 @@ import { useStoreSettings } from '../context/useStoreSettings';
 import {
   getMobileViewportSnapshot,
   is3DModelUrl,
+  preloadModelViewer,
+  releaseRetainedMobileModelViewer,
+  retainMobileModelViewer,
   requestMobileModelViewerSlot,
   subscribeToMobileViewport,
+  touchRetainedMobileModelViewer,
 } from '../lib/modelMedia';
-
-let modelViewerLoadPromise;
-const loadModelViewer = () => {
-  if (!modelViewerLoadPromise) {
-    modelViewerLoadPromise = import('@google/model-viewer').catch((error) => {
-      modelViewerLoadPromise = undefined;
-      console.error('No se pudo cargar el visor de modelos 3D.', error);
-    });
-  }
-  return modelViewerLoadPromise;
-};
 
 /**
  * Renderiza un visor 3D (<model-viewer>) cuando la URL apunta a un modelo .glb/.gltf,
@@ -28,6 +21,8 @@ export default function ProductMedia({
   title,
   className = '',
   interactive = true,
+  mobileSlotExempt = false,
+  retainMobileViewer = false,
   poster,
   lighting,
   rotationPerSecond,
@@ -62,17 +57,44 @@ export default function ProductMedia({
     : !shouldObserveViewport;
   const viewportVersion = observedViewport.src === src ? observedViewport.version : 0;
   const mobileSlotKey = `${componentId}:${src}:${viewportVersion}`;
+  const retainedModelKey = `${componentId}:${src}`;
   const mediaContainerRef = useRef(null);
+  const isNearViewportRef = useRef(isNearViewport);
   const [grantedMobileSlotKey, setGrantedMobileSlotKey] = useState('');
+  const [loadedModelSrc, setLoadedModelSrc] = useState('');
+  const [retainedModelViewerKey, setRetainedModelViewerKey] = useState('');
   const hasMobileSlot = grantedMobileSlotKey === mobileSlotKey;
+  const hasLoadedModel = loadedModelSrc === src;
+  const hasRetainedViewer = retainedModelViewerKey === retainedModelKey;
 
-  const shouldRenderViewer = is3DModel
+  const canShowViewer = is3DModel
     && isNearViewport
-    && (!isMobileViewport || hasMobileSlot);
+    && (!isMobileViewport || mobileSlotExempt || hasMobileSlot);
+  const shouldKeepMounted = isMobileViewport
+    && retainMobileViewer
+    && hasLoadedModel
+    && hasRetainedViewer;
+  const shouldMountViewer = canShowViewer || shouldKeepMounted;
 
   useEffect(() => {
-    if (shouldRenderViewer) void loadModelViewer();
-  }, [shouldRenderViewer]);
+    isNearViewportRef.current = isNearViewport;
+  }, [isNearViewport]);
+
+  useEffect(() => {
+    if (shouldMountViewer) void preloadModelViewer();
+  }, [shouldMountViewer]);
+
+  useEffect(() => {
+    if (!isMobileViewport || !retainMobileViewer || !hasLoadedModel) return undefined;
+
+    return () => releaseRetainedMobileModelViewer(retainedModelKey);
+  }, [hasLoadedModel, isMobileViewport, retainMobileViewer, retainedModelKey, src]);
+
+  useEffect(() => {
+    if (isNearViewport && shouldKeepMounted) {
+      touchRetainedMobileModelViewer(retainedModelKey);
+    }
+  }, [isNearViewport, retainedModelKey, shouldKeepMounted]);
 
   useEffect(() => {
     if (!shouldObserveViewport) return undefined;
@@ -95,7 +117,7 @@ export default function ProductMedia({
         };
       });
     }, {
-      rootMargin: isMobileViewport ? '0px' : '120px 0px',
+      rootMargin: '120px 0px',
       threshold: isMobileViewport ? 0.15 : 0,
     });
     observer.observe(container);
@@ -103,7 +125,7 @@ export default function ProductMedia({
   }, [isMobileViewport, shouldObserveViewport, src]);
 
   useEffect(() => {
-    if (!is3DModel || !isMobileViewport || !isNearViewport) return undefined;
+    if (!is3DModel || !isMobileViewport || mobileSlotExempt || !isNearViewport) return undefined;
 
     let releaseSlot;
     const cancelRequest = requestMobileModelViewerSlot((release) => {
@@ -120,10 +142,10 @@ export default function ProductMedia({
         current === mobileSlotKey ? '' : current
       ));
     };
-  }, [is3DModel, isMobileViewport, isNearViewport, mobileSlotKey]);
+  }, [is3DModel, isMobileViewport, isNearViewport, mobileSlotExempt, mobileSlotKey]);
 
   if (is3DModel) {
-    if (!shouldRenderViewer) {
+    if (!shouldMountViewer) {
       return (
         <div ref={mediaContainerRef} className={className}>
           <div role="img" aria-label={alt} className="h-full w-full bg-slate-950" />
@@ -138,7 +160,7 @@ export default function ProductMedia({
           alt={alt}
           title={title}
           poster={poster}
-          auto-rotate
+          auto-rotate={canShowViewer ? true : undefined}
           orientation={orientation}
           rotation-per-second={rotationPerSecond}
           camera-controls={interactive ? true : undefined}
@@ -151,8 +173,27 @@ export default function ProductMedia({
           shadow-softness={String(currentLighting.shadowSoftness)}
           loading="eager"
           className="h-full w-full"
+          onLoad={() => {
+            setLoadedModelSrc(src);
+            if (isMobileViewport && retainMobileViewer) {
+              setRetainedModelViewerKey(retainedModelKey);
+              retainMobileModelViewer(
+                retainedModelKey,
+                () => !isNearViewportRef.current,
+                () => {
+                  setRetainedModelViewerKey((current) => (
+                    current === retainedModelKey ? '' : current
+                  ));
+                  setLoadedModelSrc((current) => (current === src ? '' : current));
+                },
+              );
+            }
+          }}
           onError={onError}
-          style={{ display: 'block', backgroundColor: 'transparent' }}
+          style={{
+            display: canShowViewer ? 'block' : 'none',
+            backgroundColor: 'transparent',
+          }}
         />
       </div>
     );

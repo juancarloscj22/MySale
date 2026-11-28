@@ -2,9 +2,22 @@ const prefetchedModelUrls = new Set();
 const mobileViewportQuery = typeof window === 'undefined'
   ? null
   : window.matchMedia('(max-width: 767px)');
-const maxMobileModelViewers = 1;
+const maxMobileModelViewers = 2;
 let activeMobileModelViewers = 0;
 const mobileModelViewerQueue = [];
+const retainedMobileModelViewers = new Map();
+const maxRetainedMobileModelViewers = 2;
+let modelViewerLoadPromise;
+
+export function preloadModelViewer() {
+  if (!modelViewerLoadPromise) {
+    modelViewerLoadPromise = import('@google/model-viewer').catch((error) => {
+      modelViewerLoadPromise = undefined;
+      console.error('No se pudo cargar el visor de modelos 3D.', error);
+    });
+  }
+  return modelViewerLoadPromise;
+}
 
 function grantNextMobileModelViewer() {
   while (activeMobileModelViewers < maxMobileModelViewers && mobileModelViewerQueue.length > 0) {
@@ -46,7 +59,35 @@ export function requestMobileModelViewerSlot(onGrant) {
     }
 
     request.cancelled = true;
+    const queuedIndex = mobileModelViewerQueue.indexOf(request);
+    if (queuedIndex !== -1) mobileModelViewerQueue.splice(queuedIndex, 1);
   };
+}
+
+export function retainMobileModelViewer(key, canEvict, onEvict) {
+  retainedMobileModelViewers.delete(key);
+  retainedMobileModelViewers.set(key, { canEvict, onEvict });
+
+  while (retainedMobileModelViewers.size > maxRetainedMobileModelViewers) {
+    const victim = [...retainedMobileModelViewers.entries()]
+      .find(([entryKey, entry]) => entryKey !== key && entry.canEvict());
+    if (!victim) break;
+
+    retainedMobileModelViewers.delete(victim[0]);
+    victim[1].onEvict();
+  }
+}
+
+export function releaseRetainedMobileModelViewer(key) {
+  retainedMobileModelViewers.delete(key);
+}
+
+export function touchRetainedMobileModelViewer(key) {
+  const entry = retainedMobileModelViewers.get(key);
+  if (!entry) return;
+
+  retainedMobileModelViewers.delete(key);
+  retainedMobileModelViewers.set(key, entry);
 }
 
 export const is3DModelUrl = (url) => {
