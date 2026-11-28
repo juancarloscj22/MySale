@@ -72,16 +72,6 @@ export default function Dashboard() {
           tone: 'bg-emerald-100 text-emerald-700',
         },
         {
-          label: 'Productos con stock bajo',
-          value: formatNumber(metrics.lowStockProducts),
-          tone: 'bg-amber-100 text-amber-700',
-        },
-        {
-          label: 'Usuarios registrados',
-          value: formatNumber(metrics.users),
-          tone: 'bg-cyan-500 text-slate-900',
-        },
-        {
           label: 'Ventas estimadas de hoy',
           value: new Intl.NumberFormat('es-MX', {
             style: 'currency',
@@ -103,16 +93,14 @@ export default function Dashboard() {
         </p>
       )}
       {metrics && (
-        <>
-          <div className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-4">
-            {cards.map((item) => (
-              <div key={item.label} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className={`inline-flex rounded-full px-3 py-1 text-sm font-semibold ${item.tone}`}>{item.label}</div>
-                <p className="mt-4 text-3xl font-black text-slate-900">{item.value}</p>
-              </div>
-            ))}
-          </div>
-        </>
+        <div className="mt-4 grid gap-2 md:grid-cols-2">
+          {cards.map((item) => (
+            <div key={item.label} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className={`inline-flex rounded-full px-3 py-1 text-sm font-semibold ${item.tone}`}>{item.label}</div>
+              <p className="mt-4 text-3xl font-black text-slate-900">{item.value}</p>
+            </div>
+          ))}
+        </div>
       )}
 
       <section className="mt-2 rounded-3xl border border-slate-700 bg-slate-900 p-5 text-white shadow-sm sm:p-7">

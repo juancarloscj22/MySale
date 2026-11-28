@@ -227,3 +227,14 @@ Fecha: 11/10/2026
 - Se restablecieron los saldos MayCoins a cero y se verificó que las 10 cuentas no tenían saldo. También se limpiaron los registros de canjes de productos para todas las cuentas, incluidos los enlaces de canje en `order_items`; se conservaron los pedidos históricos. Se verificó que no quedaban canjes ni puntos.
 - En Admin → Cupones se agregó la opción «Aplicar solo a productos sin descuento». Cuando está marcada, Checkout calcula el descuento porcentual o fijo solo sobre artículos a precio regular y el servidor vuelve a aplicar la regla al crear el pedido; rechaza el cupón si no hay productos elegibles. Los cupones existentes mantienen su aplicación a todos los productos. La migración `20261011224000_coupon_undiscounted_products_only.sql` se aplicó y verificó en Supabase.
 - Validación del cambio de cupones: frontend lint y build completados correctamente; la columna, RPC de creación, RPC de validación y cálculo autoritativo en servidor se verificaron en remoto.
+
+34. ESCENARIO 3D, ILUMINACIÓN Y NAVEGACIÓN
+Fecha: 28/11/2026
+
+- Se agregó en Dev una herramienta para ajustar globalmente exposición, tone mapping e intensidad/suavidad de sombras de los modelos 3D. Incluye vista previa en vivo con productos que tienen archivos `.glb` o `.gltf`; los valores se guardan mediante una función RPC con autorización exclusiva para desarrolladores.
+- La migración `20261128130000_3d_model_lighting.sql` agrega los ajustes de iluminación y la función segura de guardado; fue aplicada y verificada en Supabase.
+- El componente compartido `ProductMedia` aplica los ajustes globales y centra automáticamente el modelo. Se corrigió el tipo numérico de exposición para que el visor la aplique.
+- Inicio muestra el modelo configurado desde Dev → Configuración de tienda en un escenario transparente, de menor tamaño, con rotación lenta y orientación diagonal. La orientación diagonal también se aplica a los modelos de las tarjetas del catálogo y a la ficha de producto. Checkout representa los modelos 3D con el mismo visor compartido.
+- Se reforzaron los estados hover, activo y foco por teclado del menú principal y las tarjetas de herramientas Dev; se respetó la preferencia de movimiento reducido y se quitó el marco verde al pasar sobre las opciones del menú móvil.
+- Validación: `npm run lint` y `npm run build` del frontend pasaron. El build aún presenta la advertencia conocida de que el chunk del visor 3D supera 500 kB.
+- Commits: `d1d4b48` (`Add configurable 3D model lighting`) y `7169c0d` (`Center and orient 3D product models`).

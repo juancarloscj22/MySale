@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useStoreSettings } from '../../context/useStoreSettings';
 import { supabase } from '../../lib/supabaseClient';
+import ProductMedia from '../../components/ProductMedia';
 
 const initialSettings = {
   whatsapp_number: '',
@@ -120,6 +121,7 @@ export default function ConfigSettings() {
       return;
     }
     const imageUrls = [
+      settings.logo_url,
       settings.banner_url,
       settings.product_card_background_image_url,
       settings.navbar_background_image_url,
@@ -129,7 +131,7 @@ export default function ConfigSettings() {
     ];
     if (imageUrls.some((url) => !isHttpUrl(url))) {
       setSaving(false);
-      setError('Las URLs del banner, fondos y modelo 3D deben usar una URL pública HTTP o HTTPS válida.');
+      setError('Las URLs del logotipo, banner, fondos y modelo 3D deben usar HTTP o HTTPS.');
       return;
     }
     const { data, error: saveError } = await supabase
@@ -298,7 +300,7 @@ export default function ConfigSettings() {
             )}
           </label>
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-slate-700">URL de imagen de recompensas</span>
+            <span className="mb-2 block text-sm font-semibold text-slate-700">URL de imagen o modelo 3D de recompensas</span>
             <input
               name="rewards_balance_image_url"
               type="url"
@@ -308,17 +310,19 @@ export default function ConfigSettings() {
               className={inputClass}
               placeholder="https://"
             />
-            <span className="mt-1 block text-xs text-slate-500">Se mostrará a la derecha del saldo de MayCoins en la sección Recompensas.</span>
+            <span className="mt-1 block text-xs text-slate-500">Acepta una URL pública directa de imagen o modelo .glb/.gltf. Se muestra junto al saldo en Recompensas.</span>
             {settings.rewards_balance_image_url && (
               <div className="mt-3 h-28 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
                 {rewardsImagePreviewError ? (
-                  <p role="alert" className="p-3 text-sm text-red-700">No se pudo cargar la imagen de recompensas.</p>
+                  <p role="alert" className="p-3 text-sm text-red-700">No se pudo cargar la imagen o el modelo 3D de recompensas.</p>
                 ) : (
-                  <img
+                  <ProductMedia
                     src={settings.rewards_balance_image_url}
                     alt="Vista previa de la imagen de recompensas"
                     onError={() => setRewardsImagePreviewError(true)}
-                    className="h-full w-full object-cover"
+                    interactive={false}
+                    rotationPerSecond="12deg"
+                    className="h-full w-full object-contain"
                   />
                 )}
               </div>
@@ -392,19 +396,24 @@ export default function ConfigSettings() {
               <div className="mt-3 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
                 {logoPreviewError ? (
                   <p role="alert" className="text-sm text-red-700">
-                    No se pudo cargar la imagen. Usa una URL pública que apunte directamente a un archivo de imagen.
+                    No se pudo cargar el logotipo. Usa una URL pública directa a una imagen o a un modelo .glb/.gltf.
                   </p>
                 ) : (
-                  <img
+                  <ProductMedia
                     src={settings.logo_url}
                     alt="Vista previa del logotipo"
                     onError={() => setLogoPreviewError(true)}
-                    className="store-logo h-14 w-14 rounded-full bg-white object-contain p-1"
+                    interactive={false}
+                    rotationPerSecond="12deg"
+                    className="h-14 w-14 object-contain"
                   />
                 )}
                 {!logoPreviewError && <span className="text-sm text-slate-600">Vista previa del logotipo</span>}
               </div>
             )}
+            <span className="mt-1 block text-xs text-slate-500">
+              Acepta una URL pública directa de imagen o modelo 3D (.glb/.gltf).
+            </span>
           </label>
           <label className="block md:col-span-2">
             <span className="mb-2 block text-sm font-semibold text-slate-700">Mensaje inicial de WhatsApp</span>

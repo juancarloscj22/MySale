@@ -17,6 +17,7 @@ import {
   getPurchaseMissionRewards,
 } from '../../services/messages';
 import MayCoinAmount from '../../components/MayCoinAmount';
+import ProductMedia from '../../components/ProductMedia';
 
 export default function Rewards() {
   const { user } = useAuth();
@@ -192,14 +193,16 @@ export default function Rewards() {
               <h1 className="text-2xl font-black leading-tight text-slate-900 sm:text-4xl">Tu saldo de MayCoins</h1>
             </div>
             <div className="w-fit shrink-0 rounded-full bg-slate-900 px-4 py-2 text-xl font-black text-amber-300 sm:px-5 sm:py-3 sm:text-2xl">
-              <MayCoinAmount amount={points} iconClassName="h-6 w-6 sm:h-7 sm:w-7" />
+              <MayCoinAmount amount={points} iconClassName="h-6 w-6 sm:h-7 sm:w-7" rotationPerSecond="60deg" />
             </div>
           </div>
           {rewardsBalanceImageUrl && (
             <div className="rewards-balance-image-frame flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white sm:h-36 sm:w-36">
-              <img
+              <ProductMedia
                 src={rewardsBalanceImageUrl}
                 alt="Imagen de recompensas MayCoins"
+                interactive={false}
+                rotationPerSecond="60deg"
                 className="h-3/4 w-3/4 rounded-full object-contain"
               />
             </div>
@@ -328,6 +331,7 @@ export default function Rewards() {
                       amount={reward.points_awarded}
                       iconClassName="h-6 w-6"
                       iconFrameClassName="h-9 w-9"
+                      rotationPerSecond="60deg"
                     />
                   </div>
                   <button
@@ -384,6 +388,7 @@ export default function Rewards() {
                       amount={mission.rewardPoints}
                       iconClassName="h-6 w-6"
                       iconFrameClassName="h-9 w-9"
+                      rotationPerSecond="60deg"
                     />
                   </span>
                 </div>

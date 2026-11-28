@@ -5,6 +5,7 @@ import { useStoreSettings } from '../context/useStoreSettings';
 import { useCart } from '../context/useCart';
 import { getUserPoints, loadUserRewards, subscribeToRewardPoints } from '../services/rewards';
 import MayCoinAmount from './MayCoinAmount';
+import ProductMedia from './ProductMedia';
 
 const MessageInbox = lazy(() => import('./MessageInbox'));
 
@@ -43,7 +44,6 @@ export default function Navbar() {
     ...(profile?.role === 'developer' ? [{ to: '/dev', label: 'Dev' }] : []),
   ];
   const storefrontColorTheme = pathname === '/' || pathname === '/catalog';
-  const blurCatalogMenu = pathname === '/catalog' && mobileMenuOpen;
 
   const handleSignOut = async () => {
     setSignOutError('');
@@ -65,23 +65,74 @@ export default function Navbar() {
         backgroundSize: 'cover',
       } : undefined}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
-        <NavLink to="/" className="flex min-w-0 items-center gap-4 text-base font-black text-slate-900 sm:gap-6 sm:text-lg">
-          {logoUrl ? (
-            <img
-              src={logoUrl}
-              alt=""
-              className="store-logo aspect-square h-11 w-11 shrink-0 rounded-full bg-white object-contain p-1 sm:h-14 sm:w-14"
-            />
-          ) : (
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500 text-sm font-bold text-slate-900">
-              MS
+      <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-4 lg:px-8">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <NavLink
+            to="/checkout"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label={`Carrito, ${totalItems} productos`}
+            className="navbar-cart-button inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-slate-700 bg-[#14532d] px-2.5 text-base font-semibold text-white shadow-sm transition hover:bg-[#166534] sm:h-auto sm:px-4 sm:py-2"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5 sm:hidden">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l2.4 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6" />
+              <circle cx="10" cy="21" r="1" />
+              <circle cx="19" cy="21" r="1" />
+            </svg>
+            <span className="hidden sm:inline">Carrito</span>
+            <span className="navbar-cart-count rounded-full bg-emerald-500 px-2 py-0.5 text-sm font-semibold text-slate-900">
+              {totalItems}
             </span>
-          )}
-          <span className="sr-only">{storeName}</span>
-        </NavLink>
+          </NavLink>
+          <NavLink to="/" aria-label={storeName} className="flex shrink-0 items-center">
+            {logoUrl ? (
+              <ProductMedia
+                src={logoUrl}
+                alt={`Logotipo de ${storeName}`}
+                interactive={false}
+                rotationPerSecond="12deg"
+                className="aspect-square h-9 w-9 object-contain sm:h-14 sm:w-14"
+              />
+            ) : (
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500 text-sm font-bold text-slate-900 sm:h-10 sm:w-10">
+                MS
+              </span>
+            )}
+          </NavLink>
+        </div>
 
-        <nav aria-label="Navegación principal" className="hidden items-center gap-6 md:-ml-4 md:flex">
+        <div className="navbar-brand-title -translate-x-5 justify-self-center rounded-lg px-2 py-1 text-center text-xs font-black tracking-[0.18em] text-white sm:-translate-x-10 sm:px-4 sm:py-2 sm:text-lg sm:tracking-[0.28em]">
+          MYSALE
+        </div>
+
+        <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3">
+          {user && (
+            <Suspense fallback={null}>
+              <MessageInbox
+                userId={user.id}
+                navbarBackgroundImageUrl={navbarBackgroundImageUrl}
+                onNavigate={() => setMobileMenuOpen(false)}
+              />
+            </Suspense>
+          )}
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="mobile-menu-toggle inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-[#14532d] text-slate-900 hover:bg-[#166534] md:hidden"
+          >
+            <span
+              aria-hidden="true"
+              className={`text-xl leading-none transition-transform duration-200 ${mobileMenuOpen ? 'rotate-90' : 'rotate-0'}`}
+            >
+              {mobileMenuOpen ? '×' : '☰'}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <nav aria-label="Navegación principal" className="mx-auto hidden max-w-7xl flex-wrap items-center justify-center gap-2 px-4 pb-3 md:flex lg:gap-4">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -97,7 +148,7 @@ export default function Navbar() {
               <span>{item.label}</span>
               {item.to === '/recompensas' && user && (
                 <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black text-amber-800">
-                  <MayCoinAmount amount={userPoints} iconClassName="h-6 w-6" />
+                  <MayCoinAmount amount={userPoints} iconClassName="h-6 w-6" rotationPerSecond="60deg" />
                 </span>
               )}
             </NavLink>
@@ -111,51 +162,14 @@ export default function Navbar() {
               Acceso
             </NavLink>
           )}
-        </nav>
-
-        {user && (
-          <Suspense fallback={null}>
-            <MessageInbox
-              userId={user.id}
-              navbarBackgroundImageUrl={navbarBackgroundImageUrl}
-              onNavigate={() => setMobileMenuOpen(false)}
-            />
-          </Suspense>
-        )}
-        <NavLink
-          to="/checkout"
-          onClick={() => setMobileMenuOpen(false)}
-          className="navbar-cart-button inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-700 bg-[#14532d] px-3 py-2 text-base font-semibold text-white shadow-sm transition hover:bg-[#166534] sm:px-4"
-        >
-          Carrito
-          <span className="navbar-cart-count rounded-full bg-emerald-500 px-2 py-0.5 text-sm font-semibold text-slate-900">
-            {totalItems}
-          </span>
-        </NavLink>
-
-        <button
-          type="button"
-          aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
-          aria-expanded={mobileMenuOpen}
-          aria-controls="mobile-navigation"
-          onClick={() => setMobileMenuOpen((open) => !open)}
-          className="mobile-menu-toggle inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-[#14532d] text-slate-900 hover:bg-[#166534] md:hidden"
-        >
-          <span
-            aria-hidden="true"
-            className={`text-xl leading-none transition-transform duration-200 ${mobileMenuOpen ? 'rotate-90' : 'rotate-0'}`}
-          >
-            {mobileMenuOpen ? '×' : '☰'}
-          </span>
-        </button>
-      </div>
+      </nav>
       <nav
         id="mobile-navigation"
         aria-label="Navegación móvil"
         aria-hidden={!mobileMenuOpen}
-        className={`grid overflow-hidden transition-all duration-300 ease-out md:hidden ${
+        className={`absolute inset-x-0 top-full z-50 grid overflow-hidden transition-all duration-300 ease-out md:hidden ${
           mobileMenuOpen
-            ? `grid-rows-[1fr] border-t border-slate-700 ${blurCatalogMenu ? 'bg-slate-950/75 backdrop-blur-md' : 'bg-slate-950'} opacity-100`
+            ? 'grid-rows-[1fr] border-t border-slate-700 bg-slate-950/75 backdrop-blur-md opacity-100'
             : 'pointer-events-none grid-rows-[0fr] border-t-0 opacity-0'
         }`}
       >
@@ -179,7 +193,7 @@ export default function Navbar() {
                 <span>{item.label}</span>
                 {item.to === '/recompensas' && user && (
                   <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-800">
-                    <MayCoinAmount amount={userPoints} iconClassName="h-5 w-5" />
+                    <MayCoinAmount amount={userPoints} iconClassName="h-5 w-5" rotationPerSecond="60deg" />
                   </span>
                 )}
               </NavLink>

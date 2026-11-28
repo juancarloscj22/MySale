@@ -491,6 +491,18 @@ header nav[aria-label="Navegación móvil"] .mobile-nav-link[aria-current="page"
   text-shadow: 0 0 10px rgb(74 222 128 / 45%) !important;
 }
 
+#root > .transparent-panels header .navbar-brand-title {
+  border-radius: 0.75rem !important;
+  background-color: rgb(2 6 23 / 72%) !important;
+  box-shadow: 0 4px 16px -10px rgb(15 23 42 / 80%);
+}
+
+#root > .transparent-panels header nav[aria-label="Navegación móvil"]:not([aria-hidden="true"]) {
+  background-color: rgb(2 6 23 / 78%) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
 .developer-tool-card {
   position: relative;
   overflow: hidden;

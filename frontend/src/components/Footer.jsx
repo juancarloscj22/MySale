@@ -45,7 +45,7 @@ const policies = [
 ];
 
 export default function Footer() {
-  const { logoUrl, storeName, whatsappNumber } = useStoreSettings();
+  const { whatsappNumber } = useStoreSettings();
   const [activePolicy, setActivePolicy] = useState(() => (
     sessionStorage.getItem('mysale-age-policy-shown')
       ? null
@@ -83,20 +83,7 @@ export default function Footer() {
   return (
     <footer className="border-t border-slate-800 bg-black text-slate-300">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-        <div className="flex items-center gap-3">
-          {logoUrl && (
-            <img
-              src={logoUrl}
-              alt=""
-              className="h-10 w-10 rounded-lg bg-white object-contain p-1"
-            />
-          )}
-          <div>
-            <p className="store-name text-lg font-bold text-white">{storeName}</p>
-            <p className="text-sm">WhatsApp Delivery · Vape Shop</p>
-          </div>
-        </div>
-        <nav aria-label="Políticas de la tienda" className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+        <nav aria-label="Políticas de la tienda" className="flex w-full flex-wrap justify-center gap-x-4 gap-y-2 text-sm">
           {policies.map((policy) => (
             <button
               key={policy.id}

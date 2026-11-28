@@ -5,6 +5,7 @@ import { useStoreSettings } from '../context/useStoreSettings';
 import RewardRedeemButton from './RewardRedeemButton';
 import QuantitySelector from './QuantitySelector';
 import ProductMedia from './ProductMedia';
+import { preload3DModel } from '../lib/modelMedia';
 
 export default function VapeCard({ product, acceptingOrders }) {
   const { addItem } = useCart();
@@ -15,8 +16,14 @@ export default function VapeCard({ product, acceptingOrders }) {
   );
   const [quantity, setQuantity] = useState(1);
   const selectedFlavor = availableFlavors.find((flavor) => flavor.id === selectedFlavorId);
+  const selectedFlavorIndex = availableFlavors.findIndex((flavor) => flavor.id === selectedFlavorId);
   const hasStock = availableFlavors.some((flavor) => flavor.stock > 0);
   const bundle = product.is_bundle;
+  const preloadAdjacentModels = () => {
+    for (const flavor of [availableFlavors[selectedFlavorIndex - 1], availableFlavors[selectedFlavorIndex + 1]]) {
+      if (flavor) preload3DModel(flavor.image_url || product.image);
+    }
+  };
 
   return (
     <article
@@ -34,6 +41,7 @@ export default function VapeCard({ product, acceptingOrders }) {
             alt={selectedFlavor ? `${product.name} - ${selectedFlavor.flavor}` : product.name}
             interactive={false}
             orientation="45deg 0deg 0deg"
+            rotationPerSecond="12deg"
             className="block h-48 w-full max-w-full object-cover transition duration-300 group-hover:scale-105 sm:h-52 lg:h-56"
           />
           {product.discount_percent > 0 && (
@@ -85,6 +93,8 @@ export default function VapeCard({ product, acceptingOrders }) {
           <label className="block">
             <select
               value={selectedFlavorId}
+              onPointerEnter={preloadAdjacentModels}
+              onFocus={preloadAdjacentModels}
               onChange={(event) => {
                 setSelectedFlavorId(event.target.value);
                 setQuantity(1);

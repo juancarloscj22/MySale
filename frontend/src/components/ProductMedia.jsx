@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useStoreSettings } from '../context/useStoreSettings';
+import { is3DModelUrl } from '../lib/modelMedia';
 
 let modelViewerLoadPromise;
-
 const loadModelViewer = () => {
   if (!modelViewerLoadPromise) {
     modelViewerLoadPromise = import('@google/model-viewer').catch((error) => {
@@ -13,12 +13,6 @@ const loadModelViewer = () => {
   return modelViewerLoadPromise;
 };
 
-const is3DModelUrl = (url) => {
-  if (!url || typeof url !== 'string') return false;
-  const cleanUrl = url.split(/[?#]/)[0].toLowerCase();
-  return cleanUrl.endsWith('.glb') || cleanUrl.endsWith('.gltf');
-};
-
 /**
  * Renderiza un visor 3D (<model-viewer>) cuando la URL apunta a un modelo .glb/.gltf,
  * o una imagen estándar <img> en caso contrario.
@@ -26,12 +20,14 @@ const is3DModelUrl = (url) => {
 export default function ProductMedia({
   src,
   alt,
+  title,
   className = '',
   interactive = true,
   poster,
   lighting,
   rotationPerSecond,
   orientation,
+  onError,
 }) {
   const storeLighting = useStoreSettings();
   const currentLighting = lighting ?? {
@@ -51,6 +47,7 @@ export default function ProductMedia({
       <model-viewer
         src={src}
         alt={alt}
+        title={title}
         poster={poster}
         auto-rotate
         orientation={orientation}
@@ -65,6 +62,7 @@ export default function ProductMedia({
         shadow-softness={String(currentLighting.shadowSoftness)}
         loading="lazy"
         className={className}
+        onError={onError}
         style={{ width: '100%', display: 'block', backgroundColor: 'transparent' }}
       />
     );
@@ -74,9 +72,11 @@ export default function ProductMedia({
     <img
       src={src}
       alt={alt}
+      title={title}
       className={className}
       loading={interactive ? 'eager' : 'lazy'}
       decoding="async"
+      onError={onError}
     />
   );
 }
