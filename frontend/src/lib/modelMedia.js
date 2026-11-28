@@ -5,6 +5,7 @@ const mobileViewportQuery = typeof window === 'undefined'
 const maxConcurrentMobileModelLoads = 1;
 let activeMobileModelLoads = 0;
 const mobileModelLoadQueue = [];
+let mobileModelLoadPumpScheduled = false;
 let modelViewerLoadPromise;
 let mobileViewerTuned = false;
 
@@ -60,11 +61,9 @@ export function getMobileViewportSnapshot() {
 }
 
 function grantNextMobileModelLoad() {
-  while (
-    activeMobileModelLoads < maxConcurrentMobileModelLoads
-    && mobileModelLoadQueue.length > 0
-  ) {
-    const request = mobileModelLoadQueue.shift();
+  mobileModelLoadPumpScheduled = false;
+  while (activeMobileModelLoads < maxConcurrentMobileModelLoads && mobileModelLoadQueue.length > 0) {
+    const request = mobileModelLoadQueue.pop();
     if (request.cancelled) continue;
 
     activeMobileModelLoads += 1;
@@ -73,7 +72,10 @@ function grantNextMobileModelLoad() {
       if (!request.active) return;
       request.active = false;
       activeMobileModelLoads -= 1;
-      grantNextMobileModelLoad();
+      if (!mobileModelLoadPumpScheduled) {
+        mobileModelLoadPumpScheduled = true;
+        queueMicrotask(grantNextMobileModelLoad);
+      }
     });
   }
 }

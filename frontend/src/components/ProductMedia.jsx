@@ -76,8 +76,10 @@ export default function ProductMedia({
       if (!active) return;
       setModelViewerReady(ready);
       if (!ready) {
-        releaseMobileLoadSlotRef.current?.();
-        releaseMobileLoadSlotRef.current = null;
+        if (releaseMobileLoadSlotRef.current?.key === mobileLoadKey) {
+          releaseMobileLoadSlotRef.current.release();
+          releaseMobileLoadSlotRef.current = null;
+        }
         setGrantedMobileLoadKey((current) => (
           current === mobileLoadKey ? '' : current
         ));
@@ -124,13 +126,15 @@ export default function ProductMedia({
     ) return undefined;
 
     const cancelRequest = requestMobileModelLoadSlot((release) => {
-      releaseMobileLoadSlotRef.current = release;
+      releaseMobileLoadSlotRef.current = { key: mobileLoadKey, release };
       setGrantedMobileLoadKey(mobileLoadKey);
     });
 
     return () => {
-      releaseMobileLoadSlotRef.current?.();
-      releaseMobileLoadSlotRef.current = null;
+      if (releaseMobileLoadSlotRef.current?.key === mobileLoadKey) {
+        releaseMobileLoadSlotRef.current.release();
+        releaseMobileLoadSlotRef.current = null;
+      }
       cancelRequest();
       setGrantedMobileLoadKey((current) => (
         current === mobileLoadKey ? '' : current
@@ -150,6 +154,7 @@ export default function ProductMedia({
     return (
       <div ref={mediaContainerRef} className={className}>
         <model-viewer
+          key={src}
           src={src}
           alt={alt}
           title={title}
@@ -169,12 +174,16 @@ export default function ProductMedia({
           className="h-full w-full"
           onLoad={() => {
             setLoadedModelSrc(src);
-            releaseMobileLoadSlotRef.current?.();
-            releaseMobileLoadSlotRef.current = null;
+            if (releaseMobileLoadSlotRef.current?.key === mobileLoadKey) {
+              releaseMobileLoadSlotRef.current.release();
+              releaseMobileLoadSlotRef.current = null;
+            }
           }}
           onError={(event) => {
-            releaseMobileLoadSlotRef.current?.();
-            releaseMobileLoadSlotRef.current = null;
+            if (releaseMobileLoadSlotRef.current?.key === mobileLoadKey) {
+              releaseMobileLoadSlotRef.current.release();
+              releaseMobileLoadSlotRef.current = null;
+            }
             onError?.(event);
           }}
           style={{
