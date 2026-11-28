@@ -21,7 +21,6 @@ export default function ProductMedia({
   interactive = true,
   autoRotate = true,
   allow3D = true,
-  retainMobileViewer = false,
   poster,
   lighting,
   rotationPerSecond,
@@ -67,10 +66,7 @@ export default function ProductMedia({
   const canShowViewer = is3DModel
     && isNearViewport
     && (!isMobileViewport || hasLoadedModel || hasMobileLoadSlot);
-  const shouldKeepMounted = isMobileViewport
-    && retainMobileViewer
-    && hasLoadedModel;
-  const shouldMountViewer = canShowViewer || shouldKeepMounted;
+  const shouldMountViewer = canShowViewer;
 
   useEffect(() => {
     if (!shouldMountViewer) return undefined;

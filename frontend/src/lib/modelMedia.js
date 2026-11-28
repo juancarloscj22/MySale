@@ -1,4 +1,3 @@
-const prefetchedModelUrls = new Set();
 const mobileViewportQuery = typeof window === 'undefined'
   ? null
   : window.matchMedia('(max-width: 767px)');
@@ -141,17 +140,4 @@ export function resolveLocalModelUrl(url) {
   }
 
   return url;
-}
-
-export function preload3DModel(url) {
-  if (window.matchMedia('(max-width: 767px)').matches) return;
-  if (!is3DModelUrl(url) || prefetchedModelUrls.has(url)) return;
-
-  const link = document.createElement('link');
-  link.rel = 'prefetch';
-  link.as = 'fetch';
-  link.href = url;
-  link.crossOrigin = 'anonymous';
-  document.head.appendChild(link);
-  prefetchedModelUrls.add(url);
 }

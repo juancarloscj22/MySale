@@ -60,21 +60,13 @@ export default function ModelLighting() {
 
   const modelOptions = useMemo(() => products.flatMap((product) => {
     const models = [];
-    if (is3DModelUrl(product.image_url)) {
-      models.push({
-        id: `${product.id}:product`,
-        name: product.name,
-        flavor: '',
-        src: product.image_url,
-      });
-    }
     for (const flavor of product.flavors) {
-      if (is3DModelUrl(flavor.image_url)) {
+      if (is3DModelUrl(flavor.model_url)) {
         models.push({
           id: `${product.id}:${flavor.id}`,
           name: product.name,
           flavor: flavor.flavor,
-          src: flavor.image_url,
+          src: flavor.model_url,
         });
       }
     }
@@ -154,7 +146,7 @@ export default function ModelLighting() {
       <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-600">Desarrollador</p>
       <h1 className="mt-2 text-4xl font-black text-slate-900">Iluminación de modelos 3D</h1>
       <p className="mt-3 text-slate-600">
-        Ajusta el aspecto global de los modelos en el catálogo, el detalle del producto y el checkout.
+        Ajusta el aspecto global de los modelos en Inicio, las fichas de producto y otros visores 3D.
       </p>
 
       {error && <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-red-700">No se pudo completar la operación: {error}</p>}
@@ -259,7 +251,7 @@ export default function ModelLighting() {
               </>
             ) : (
               <p role="status" className="rounded-xl bg-slate-900 p-4 text-sm text-slate-300">
-                No hay productos con una imagen 3D (.glb o .gltf) para mostrar. Asigna un modelo 3D a la imagen principal o a un sabor de producto para usarlo como ejemplo.
+                No hay sabores con un modelo 3D (.glb o .gltf) para mostrar. Asigna el modelo en Inventario, dentro del campo de modelo 3D del sabor.
               </p>
             )}
           </section>

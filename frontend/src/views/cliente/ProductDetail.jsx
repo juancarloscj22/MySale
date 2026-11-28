@@ -65,7 +65,7 @@ export default function ProductDetail() {
       <div className="grid gap-10 lg:grid-cols-2">
         <div className="product-detail-image overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
           <ProductMedia
-            src={selectedFlavor?.image_url || product.image}
+            src={selectedFlavor?.model_url || selectedFlavor?.image_url || product.image}
             alt={selectedFlavor ? `${product.name} - ${selectedFlavor.flavor}` : product.name}
             interactive
             orientation="45deg 0deg 0deg"

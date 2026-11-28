@@ -36,7 +36,7 @@ La hora preferida, zona de entrega, cupón aplicado y medio de pago aparecen en 
 
 El envío inicial es `5.00` y se puede ajustar en **Dev → Configuración de tienda** junto con la moneda y el número de WhatsApp. El checkout requiere un número de WhatsApp configurado. Confirma moneda y costo de envío antes de procesar pedidos reales.
 
-Los modelos 3D publicados localmente se sirven desde `frontend/public/models/`. Cuando el catálogo todavía contiene una URL de Supabase para uno de esos archivos existentes, `resolveLocalModelUrl` redirige automáticamente la carga al archivo local, evitando descargar el modelo desde Storage. Esto también incluye los modelos de Rodman.
+El catálogo usa imágenes normales para productos y sabores; no carga modelos 3D en las tarjetas. Los modelos 3D se configuran por sabor en un campo separado y se muestran únicamente al abrir la ficha del producto. La migración `20261128150000_product_flavor_3d_models.sql` mueve las URLs GLB/GLTF existentes de sabores al nuevo campo y limpia las URLs de modelo de las imágenes. Los modelos publicados localmente se sirven desde `frontend/public/models/`; `resolveLocalModelUrl` cambia a la ruta local las referencias cuyos archivos existen allí.
 
 La CLI de Supabase está incluida como dependencia de desarrollo del frontend. Las migraciones del directorio `supabase/migrations` están aplicadas en el proyecto enlazado. Para aplicar cambios futuros desde la raíz:
 

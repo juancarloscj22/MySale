@@ -1,7 +1,8 @@
 import { supabase } from '../lib/supabaseClient';
+import { is3DModelUrl } from '../lib/modelMedia';
 
 const productFields =
-  'id, name, description, price, discount_percent, reward_points_cost, stock, flavor, nicotine, puffs, image_url, active, is_bundle, product_flavors(id, flavor, image_url, stock, active)';
+  'id, name, description, price, discount_percent, reward_points_cost, stock, flavor, nicotine, puffs, image_url, active, is_bundle, product_flavors(id, flavor, image_url, model_url, stock, active)';
 
 const mapProduct = (row, bundleComponents = []) => {
   const originalPrice = Number(row.price);
@@ -17,12 +18,17 @@ const mapProduct = (row, bundleComponents = []) => {
     : 0;
   const flavors = (row.product_flavors ?? []).map((flavor) => ({
     ...flavor,
+    image_url: is3DModelUrl(flavor.image_url) ? '' : flavor.image_url ?? '',
     stock: row.is_bundle ? availableBundleQuantity : Number(flavor.stock),
   }));
-  const bundleImage = bundleComponents.find((component) => component.image_url)?.image_url;
+  const productImage = is3DModelUrl(row.image_url) ? '' : row.image_url;
+  const bundleImage = bundleComponents
+    .map((component) => component.image_url)
+    .find((imageUrl) => imageUrl && !is3DModelUrl(imageUrl));
 
   return {
     ...row,
+    image_url: productImage,
     flavors,
     bundleComponents,
     stock: row.is_bundle ? availableBundleQuantity : Number(row.stock),
@@ -33,7 +39,7 @@ const mapProduct = (row, bundleComponents = []) => {
     rewardPointsCost: rewardPointsCost,
     puffs: row.puffs ? String(row.puffs) : '',
     image:
-      row.image_url ||
+      productImage ||
       bundleImage ||
       'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=900&q=80',
   };
@@ -129,6 +135,12 @@ export async function saveProduct(product) {
   if (!Number.isSafeInteger(rewardPointsCost) || rewardPointsCost <= 0) {
     throw new Error('El costo de canje debe ser un entero mayor que cero.');
   }
+  if (
+    is3DModelUrl(product.image_url)
+    || product.flavors.some((flavor) => is3DModelUrl(flavor.image_url))
+  ) {
+    throw new Error('Los modelos 3D deben guardarse en el campo de modelo del sabor, no como imagen.');
+  }
 
   const { data: productId, error } = await supabase.rpc('save_product', {
     p_product_id: product.id || null,
@@ -155,14 +167,15 @@ export async function saveProduct(product) {
   });
   if (rewardCostError) throw rewardCostError;
 
-  const { error: flavorImagesError } = await supabase.rpc('save_product_flavor_images', {
+  const { error: flavorMediaError } = await supabase.rpc('save_product_flavor_media', {
     p_product_id: productId,
     p_flavors: product.flavors.map((flavor) => ({
       flavor: flavor.flavor.trim(),
       image_url: flavor.image_url?.trim() || null,
+      model_url: flavor.model_url?.trim() || null,
     })),
   });
-  if (flavorImagesError) throw flavorImagesError;
+  if (flavorMediaError) throw flavorMediaError;
 }
 
 export async function saveProductBundle(bundle) {

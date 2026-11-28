@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/useAuth';
+import { is3DModelUrl } from '../../lib/modelMedia';
 import { deleteProduct, getProducts, saveProduct, setProductActive } from '../../services/products';
 
 const emptyForm = {
@@ -9,7 +10,7 @@ const emptyForm = {
   price: '',
   discount_percent: '0',
   reward_points_cost: '100',
-  flavors: [{ id: null, flavor: '', image_url: '', stock: '0', active: true }],
+  flavors: [{ id: null, flavor: '', image_url: '', model_url: '', stock: '0', active: true }],
   nicotine: '',
   puffs: '',
   image_url: '',
@@ -67,7 +68,7 @@ export default function Inventory() {
   const addFlavor = () => {
     setForm((current) => ({
       ...current,
-      flavors: [...current.flavors, { id: null, flavor: '', image_url: '', stock: '0', active: true }],
+      flavors: [...current.flavors, { id: null, flavor: '', image_url: '', model_url: '', stock: '0', active: true }],
     }));
   };
 
@@ -166,6 +167,13 @@ export default function Inventory() {
     }
     if (puffs !== null && (!Number.isInteger(puffs) || puffs <= 0)) {
       setFormError('Las caladas deben ser un entero mayor que cero.');
+      return;
+    }
+    if (
+      is3DModelUrl(form.image_url)
+      || form.flavors.some((flavor) => is3DModelUrl(flavor.image_url))
+    ) {
+      setFormError('Las imágenes deben ser archivos de imagen. Coloca los modelos 3D en el campo de modelo del sabor.');
       return;
     }
 
@@ -284,8 +292,9 @@ export default function Inventory() {
               <input name="puffs" type="number" min="1" step="1" value={form.puffs} onChange={updateForm} className={inputClass} />
             </label>
             <label className="block md:col-span-2">
-              <span className="mb-2 block text-sm font-semibold text-slate-700">URL de imagen</span>
+              <span className="mb-2 block text-sm font-semibold text-slate-700">URL de imagen del producto</span>
               <input name="image_url" type="url" value={form.image_url} onChange={updateForm} className={inputClass} placeholder="https://" />
+              <span className="mt-1 block text-xs text-slate-500">Usa una imagen. Los modelos 3D se configuran por sabor y solo se muestran en la ficha del producto.</span>
             </label>
             <label className="block md:col-span-2">
               <span className="mb-2 block text-sm font-semibold text-slate-700">Descripción</span>
@@ -330,6 +339,20 @@ export default function Inventory() {
                       className={inputClass}
                       placeholder="https://"
                     />
+                    <span className="mt-1 block text-xs text-slate-500">Imagen fija para el catálogo; no admite archivos .glb/.gltf.</span>
+                  </label>
+                  <label className="block sm:col-span-2">
+                    <span className="mb-1 block text-xs font-semibold text-slate-500">URL del modelo 3D del sabor (opcional)</span>
+                    <input
+                      type="url"
+                      value={flavor.model_url ?? ''}
+                      onChange={(event) => updateFlavor(index, 'model_url', event.target.value)}
+                      disabled={!flavor.active}
+                      maxLength={2048}
+                      className={inputClass}
+                      placeholder="https://.../modelo.glb"
+                    />
+                    <span className="mt-1 block text-xs text-slate-500">Se muestra únicamente al abrir la ficha del producto. Acepta .glb o .gltf.</span>
                   </label>
                   {flavor.active ? (
                     <button type="button" onClick={() => removeFlavor(index)} className="self-end rounded-full border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 sm:col-start-3 sm:row-start-1">

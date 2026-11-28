@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import VapeCard from '../../components/VapeCard';
 import { useOrderAcceptance } from '../../hooks/useOrderAcceptance';
-import { preloadModelViewer } from '../../lib/modelMedia';
 import { getProducts } from '../../services/products';
 
 export default function Catalog() {
@@ -11,7 +10,6 @@ export default function Catalog() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    preloadModelViewer();
     let active = true;
 
     getProducts()
