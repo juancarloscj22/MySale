@@ -6,6 +6,7 @@ import { useCart } from '../context/useCart';
 import { getUserPoints, loadUserRewards, subscribeToRewardPoints } from '../services/rewards';
 import MayCoinAmount from './MayCoinAmount';
 import ProductMedia from './ProductMedia';
+import { is3DModelUrl } from '../lib/modelMedia';
 
 const MessageInbox = lazy(() => import('./MessageInbox'));
 
@@ -84,7 +85,7 @@ export default function Navbar() {
             </span>
           </NavLink>
           <NavLink to="/" aria-label={storeName} className="flex shrink-0 items-center">
-            {logoUrl ? (
+            {logoUrl && !is3DModelUrl(logoUrl) ? (
               <ProductMedia
                 src={logoUrl}
                 alt={`Logotipo de ${storeName}`}

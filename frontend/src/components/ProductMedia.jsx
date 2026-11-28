@@ -105,10 +105,21 @@ export default function ProductMedia({
   useEffect(() => {
     if (!is3DModel || !isMobileViewport || !isNearViewport) return undefined;
 
-    const cancelRequest = requestMobileModelViewerSlot(() => {
+    let releaseSlot;
+    const cancelRequest = requestMobileModelViewerSlot((release) => {
+      releaseSlot = release;
       setGrantedMobileSlotKey(mobileSlotKey);
     });
-    return cancelRequest;
+    return () => {
+      if (releaseSlot) {
+        releaseSlot();
+      } else {
+        cancelRequest();
+      }
+      setGrantedMobileSlotKey((current) => (
+        current === mobileSlotKey ? '' : current
+      ));
+    };
   }, [is3DModel, isMobileViewport, isNearViewport, mobileSlotKey]);
 
   if (is3DModel) {
