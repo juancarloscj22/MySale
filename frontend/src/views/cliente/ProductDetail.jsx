@@ -68,6 +68,7 @@ export default function ProductDetail() {
             src={selectedFlavor?.image_url || product.image}
             alt={selectedFlavor ? `${product.name} - ${selectedFlavor.flavor}` : product.name}
             interactive
+            orientation="45deg 0deg 0deg"
             className="h-full min-h-[22rem] w-full object-cover"
           />
         </div>

@@ -16,6 +16,7 @@ export default function Home() {
           src={homeModelUrl}
           alt={`Modelo 3D de ${storeName}`}
           interactive
+          orientation="45deg 0deg 0deg"
           rotationPerSecond="12deg"
           className="relative z-10 h-full w-full object-contain"
         />

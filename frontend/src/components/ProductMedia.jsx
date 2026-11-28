@@ -31,6 +31,7 @@ export default function ProductMedia({
   poster,
   lighting,
   rotationPerSecond,
+  orientation,
 }) {
   const storeLighting = useStoreSettings();
   const currentLighting = lighting ?? {
@@ -52,8 +53,10 @@ export default function ProductMedia({
         alt={alt}
         poster={poster}
         auto-rotate
+        orientation={orientation}
         rotation-per-second={rotationPerSecond}
         camera-controls={interactive ? true : undefined}
+        camera-target="auto auto auto"
         interaction-prompt={interactive ? 'auto' : 'none'}
         environment-image="neutral"
         exposure={Number(currentLighting.exposure)}
