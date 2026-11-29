@@ -18,7 +18,6 @@ import {
 } from '../../services/messages';
 import MayCoinAmount from '../../components/MayCoinAmount';
 import ProductMedia from '../../components/ProductMedia';
-import { is3DModelUrl } from '../../lib/modelMedia';
 
 export default function Rewards() {
   const { user } = useAuth();
@@ -197,13 +196,14 @@ export default function Rewards() {
               <MayCoinAmount amount={points} iconClassName="h-6 w-6 sm:h-7 sm:w-7" />
             </div>
           </div>
-          {rewardsBalanceImageUrl && !is3DModelUrl(rewardsBalanceImageUrl) && (
+          {rewardsBalanceImageUrl && (
             <div className="rewards-balance-image-frame flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white sm:h-36 sm:w-36">
               <ProductMedia
                 src={rewardsBalanceImageUrl}
                 alt="Imagen de recompensas MayCoins"
                 interactive={false}
-                allow3D={false}
+                autoRotate
+                rotationPerSecond="40deg"
                 className="h-3/4 w-3/4 rounded-full object-contain"
               />
             </div>

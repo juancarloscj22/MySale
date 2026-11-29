@@ -4,7 +4,6 @@ import { useAuth } from '../context/useAuth';
 import { useStoreSettings } from '../context/useStoreSettings';
 import { useCart } from '../context/useCart';
 import { getUserPoints, loadUserRewards, subscribeToRewardPoints } from '../services/rewards';
-import { is3DModelUrl } from '../lib/modelMedia';
 import MayCoinAmount from './MayCoinAmount';
 import ProductMedia from './ProductMedia';
 
@@ -21,7 +20,7 @@ const baseNavItems = [
 export default function Navbar() {
   const { totalItems } = useCart();
   const { user, profile, signOut } = useAuth();
-  const { logoUrl, storeName, navbarBackgroundImageUrl } = useStoreSettings();
+  const { storeName, rewardsBalanceImageUrl, navbarBackgroundImageUrl } = useStoreSettings();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [signOutError, setSignOutError] = useState('');
@@ -84,26 +83,34 @@ export default function Navbar() {
               {totalItems}
             </span>
           </NavLink>
-          <NavLink to="/" aria-label={storeName} className="flex shrink-0 items-center">
-            {logoUrl && !is3DModelUrl(logoUrl) ? (
+          <NavLink to="/recompensas" aria-label="Ir a Recompensas" className="flex shrink-0 items-center">
+            {rewardsBalanceImageUrl ? (
               <ProductMedia
-                src={logoUrl}
+                src={rewardsBalanceImageUrl}
                 alt={`Logotipo de ${storeName}`}
                 interactive={false}
-                allow3D={false}
-                className="aspect-square h-9 w-9 object-contain sm:h-14 sm:w-14"
+                autoRotate={false}
+                className="aspect-square h-7 w-7 object-contain sm:h-10 sm:w-10"
               />
             ) : (
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500 text-sm font-bold text-slate-900 sm:h-10 sm:w-10">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-xs font-bold text-slate-900 sm:h-10 sm:w-10">
                 MS
               </span>
             )}
           </NavLink>
         </div>
 
-        <div className="navbar-brand-title -translate-x-5 justify-self-center rounded-lg px-2 py-1 text-center text-xs font-black tracking-[0.18em] text-white sm:-translate-x-10 sm:px-4 sm:py-2 sm:text-lg sm:tracking-[0.28em]">
+        <NavLink
+          to="/"
+          aria-label="Ir a Inicio"
+          onClick={() => {
+            setMobileMenuOpen(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className="navbar-brand-title -translate-x-5 justify-self-center rounded-lg px-2 py-1 text-center text-xs font-black tracking-[0.18em] text-white sm:-translate-x-10 sm:px-4 sm:py-2 sm:text-lg sm:tracking-[0.28em]"
+        >
           MYSALE
-        </div>
+        </NavLink>
 
         <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3">
           {user && (

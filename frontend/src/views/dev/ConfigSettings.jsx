@@ -2,12 +2,10 @@ import { useEffect, useState } from 'react';
 import { useStoreSettings } from '../../context/useStoreSettings';
 import { supabase } from '../../lib/supabaseClient';
 import ProductMedia from '../../components/ProductMedia';
-import { is3DModelUrl } from '../../lib/modelMedia';
 
 const initialSettings = {
   whatsapp_number: '',
   store_name: '',
-  logo_url: '',
   banner_url: '',
   product_card_background_image_url: '',
   navbar_background_image_url: '',
@@ -44,7 +42,6 @@ export default function ConfigSettings() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const [logoPreviewError, setLogoPreviewError] = useState(false);
   const [bannerPreviewError, setBannerPreviewError] = useState(false);
   const [cardBackgroundPreviewError, setCardBackgroundPreviewError] = useState(false);
   const [navbarBackgroundPreviewError, setNavbarBackgroundPreviewError] = useState(false);
@@ -62,7 +59,7 @@ export default function ConfigSettings() {
 
     supabase
       .from('site_settings')
-      .select('whatsapp_number, store_name, logo_url, banner_url, product_card_background_image_url, navbar_background_image_url, button_background_image_url, rewards_balance_image_url, home_model_url, whatsapp_message, currency_code, shipping_fee')
+      .select('whatsapp_number, store_name, banner_url, product_card_background_image_url, navbar_background_image_url, button_background_image_url, rewards_balance_image_url, home_model_url, whatsapp_message, currency_code, shipping_fee')
       .eq('id', true)
       .single()
       .then(({ data, error: loadError }) => {
@@ -74,7 +71,6 @@ export default function ConfigSettings() {
         setSettings({
           whatsapp_number: data.whatsapp_number ?? '',
           store_name: data.store_name ?? '',
-          logo_url: data.logo_url ?? '',
           banner_url: data.banner_url ?? '',
           product_card_background_image_url: data.product_card_background_image_url ?? '',
           navbar_background_image_url: data.navbar_background_image_url ?? '',
@@ -101,7 +97,6 @@ export default function ConfigSettings() {
   const updateSetting = (event) => {
     const { name, value } = event.target;
     setSettings((current) => ({ ...current, [name]: value }));
-    if (name === 'logo_url') setLogoPreviewError(false);
     if (name === 'banner_url') setBannerPreviewError(false);
     if (name === 'product_card_background_image_url') setCardBackgroundPreviewError(false);
     if (name === 'navbar_background_image_url') setNavbarBackgroundPreviewError(false);
@@ -131,12 +126,7 @@ export default function ConfigSettings() {
       setError('La moneda debe ser un código ISO de tres letras, por ejemplo MXN.');
       return;
     }
-    const hasLegacy3DImageUrl = (
-      is3DModelUrl(settings.logo_url)
-      || is3DModelUrl(settings.rewards_balance_image_url)
-    );
     const imageUrls = [
-      settings.logo_url,
       settings.banner_url,
       settings.product_card_background_image_url,
       settings.navbar_background_image_url,
@@ -146,7 +136,7 @@ export default function ConfigSettings() {
     ];
     if (imageUrls.some((url) => !isHttpUrl(url))) {
       setSaving(false);
-      setError('Las URLs del logotipo, banner, fondos y modelo 3D deben usar HTTP o HTTPS.');
+      setError('Las URLs del banner, fondos, recompensas y modelo 3D deben usar HTTP o HTTPS.');
       return;
     }
     try {
@@ -157,16 +147,11 @@ export default function ConfigSettings() {
         product_card_background_image_url: settings.product_card_background_image_url.trim() || null,
         navbar_background_image_url: settings.navbar_background_image_url.trim() || null,
         button_background_image_url: settings.button_background_image_url.trim() || null,
+        rewards_balance_image_url: settings.rewards_balance_image_url.trim() || null,
         home_model_url: settings.home_model_url.trim() || null,
         whatsapp_message: settings.whatsapp_message.trim() || null,
         currency_code: settings.currency_code.trim().toUpperCase(),
         shipping_fee: shippingFee,
-        ...(!is3DModelUrl(settings.logo_url) && {
-          logo_url: settings.logo_url.trim() || null,
-        }),
-        ...(!is3DModelUrl(settings.rewards_balance_image_url) && {
-          rewards_balance_image_url: settings.rewards_balance_image_url.trim() || null,
-        }),
       };
       const { data, error: saveError } = await supabase
         .from('site_settings')
@@ -190,9 +175,7 @@ export default function ConfigSettings() {
         setError(`La configuración se guardó, pero no se actualizó en la tienda: ${refreshError.message}`);
         return;
       }
-      setMessage(hasLegacy3DImageUrl
-        ? 'Configuración guardada. Las URLs 3D antiguas de logotipo o recompensas se conservaron sin cambios; reemplázalas o bórralas para quitar los avisos.'
-        : 'Configuración guardada.');
+      setMessage('Configuración guardada.');
     } catch (saveError) {
       setError(`No se pudo guardar la configuración: ${saveError.message}`);
     } finally {
@@ -328,7 +311,7 @@ export default function ConfigSettings() {
             )}
           </label>
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-slate-700">URL de imagen de recompensas</span>
+            <span className="mb-2 block text-sm font-semibold text-slate-700">Imagen o modelo 3D de recompensas y logotipo</span>
             <input
               name="rewards_balance_image_url"
               type="url"
@@ -338,20 +321,18 @@ export default function ConfigSettings() {
               className={inputClass}
               placeholder="https://"
             />
-            <span className="mt-1 block text-xs text-slate-500">Usa una URL pública directa a una imagen. No se aceptan modelos .glb/.gltf.</span>
+            <span className="mt-1 block text-xs text-slate-500">Esta imagen se muestra en el saldo de MayCoins y como logotipo de la barra. Acepta imágenes y modelos .glb/.gltf; los modelos son estáticos.</span>
             {settings.rewards_balance_image_url && (
-              <div className="mt-3 h-28 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                {is3DModelUrl(settings.rewards_balance_image_url) ? (
-                  <p role="alert" className="p-3 text-sm text-red-700">La imagen de recompensas debe ser una imagen, no un modelo 3D.</p>
-                ) : rewardsImagePreviewError ? (
+              <div className="mt-3 h-28 overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
+                {rewardsImagePreviewError ? (
                   <p role="alert" className="p-3 text-sm text-red-700">No se pudo cargar la imagen de recompensas.</p>
                 ) : (
                   <ProductMedia
                     src={settings.rewards_balance_image_url}
-                    alt="Vista previa de la imagen de recompensas"
+                    alt="Vista previa de la imagen o modelo de recompensas"
                     onError={() => setRewardsImagePreviewError(true)}
                     interactive={false}
-                    allow3D={false}
+                    autoRotate={false}
                     className="h-full w-full object-contain"
                   />
                 )}
@@ -418,36 +399,6 @@ export default function ConfigSettings() {
               onChange={updateSetting}
               className={inputClass}
             />
-          </label>
-          <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-slate-700">URL del logotipo</span>
-            <input name="logo_url" type="url" value={settings.logo_url} onChange={updateSetting} className={inputClass} placeholder="https://" />
-            {settings.logo_url && (
-              <div className="mt-3 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                {is3DModelUrl(settings.logo_url) ? (
-                  <p role="alert" className="text-sm text-red-700">
-                    El logotipo debe ser una imagen, no un modelo 3D.
-                  </p>
-                ) : logoPreviewError ? (
-                  <p role="alert" className="text-sm text-red-700">
-                    No se pudo cargar el logotipo. Usa una URL pública directa a una imagen.
-                  </p>
-                ) : (
-                  <ProductMedia
-                    src={settings.logo_url}
-                    alt="Vista previa del logotipo"
-                    onError={() => setLogoPreviewError(true)}
-                    interactive={false}
-                    allow3D={false}
-                    className="h-14 w-14 object-contain"
-                  />
-                )}
-                {!logoPreviewError && <span className="text-sm text-slate-600">Vista previa del logotipo</span>}
-              </div>
-            )}
-            <span className="mt-1 block text-xs text-slate-500">
-              Acepta una URL pública directa a una imagen. No se aceptan modelos .glb/.gltf.
-            </span>
           </label>
           <label className="block md:col-span-2">
             <span className="mb-2 block text-sm font-semibold text-slate-700">Mensaje inicial de WhatsApp</span>
