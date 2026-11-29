@@ -6,10 +6,6 @@ import ProductMedia from '../../components/ProductMedia';
 const initialSettings = {
   whatsapp_number: '',
   store_name: '',
-  banner_url: '',
-  product_card_background_image_url: '',
-  navbar_background_image_url: '',
-  button_background_image_url: '',
   store_logo_image_url: '',
   rewards_balance_image_url: '',
   home_model_url: '',
@@ -53,10 +49,6 @@ export default function ConfigSettings() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const [bannerPreviewError, setBannerPreviewError] = useState(false);
-  const [cardBackgroundPreviewError, setCardBackgroundPreviewError] = useState(false);
-  const [navbarBackgroundPreviewError, setNavbarBackgroundPreviewError] = useState(false);
-  const [buttonBackgroundPreviewError, setButtonBackgroundPreviewError] = useState(false);
   const [storeLogoPreviewError, setStoreLogoPreviewError] = useState(false);
   const [rewardsImagePreviewError, setRewardsImagePreviewError] = useState(false);
 
@@ -71,7 +63,7 @@ export default function ConfigSettings() {
 
     supabase
       .from('site_settings')
-      .select('whatsapp_number, store_name, banner_url, product_card_background_image_url, navbar_background_image_url, button_background_image_url, store_logo_image_url, rewards_balance_image_url, home_model_url, whatsapp_message, currency_code, shipping_fee')
+      .select('whatsapp_number, store_name, store_logo_image_url, rewards_balance_image_url, home_model_url, whatsapp_message, currency_code, shipping_fee')
       .eq('id', true)
       .single()
       .then(({ data, error: loadError }) => {
@@ -83,10 +75,6 @@ export default function ConfigSettings() {
         setSettings({
           whatsapp_number: data.whatsapp_number ?? '',
           store_name: data.store_name ?? '',
-          banner_url: data.banner_url ?? '',
-          product_card_background_image_url: data.product_card_background_image_url ?? '',
-          navbar_background_image_url: data.navbar_background_image_url ?? '',
-          button_background_image_url: data.button_background_image_url ?? '',
           store_logo_image_url: data.store_logo_image_url ?? '',
           rewards_balance_image_url: data.rewards_balance_image_url ?? '',
           home_model_url: data.home_model_url ?? '',
@@ -110,10 +98,6 @@ export default function ConfigSettings() {
   const updateSetting = (event) => {
     const { name, value } = event.target;
     setSettings((current) => ({ ...current, [name]: value }));
-    if (name === 'banner_url') setBannerPreviewError(false);
-    if (name === 'product_card_background_image_url') setCardBackgroundPreviewError(false);
-    if (name === 'navbar_background_image_url') setNavbarBackgroundPreviewError(false);
-    if (name === 'button_background_image_url') setButtonBackgroundPreviewError(false);
     if (name === 'store_logo_image_url') setStoreLogoPreviewError(false);
     if (name === 'rewards_balance_image_url') setRewardsImagePreviewError(false);
   };
@@ -141,17 +125,13 @@ export default function ConfigSettings() {
       return;
     }
     const imageUrls = [
-      settings.banner_url,
-      settings.product_card_background_image_url,
-      settings.navbar_background_image_url,
-      settings.button_background_image_url,
       settings.store_logo_image_url,
       settings.rewards_balance_image_url,
       settings.home_model_url,
     ];
     if (imageUrls.some((url) => !isHttpUrl(url))) {
       setSaving(false);
-      setError('Las URLs del banner, fondos, logotipo, recompensas y modelo 3D deben usar HTTP o HTTPS.');
+      setError('Las URLs del logotipo, recompensas y modelo 3D deben usar HTTP o HTTPS.');
       return;
     }
     if (!isImageUrl(settings.store_logo_image_url)) {
@@ -163,10 +143,6 @@ export default function ConfigSettings() {
       const updates = {
         whatsapp_number: settings.whatsapp_number.trim() || null,
         store_name: settings.store_name.trim(),
-        banner_url: settings.banner_url.trim() || null,
-        product_card_background_image_url: settings.product_card_background_image_url.trim() || null,
-        navbar_background_image_url: settings.navbar_background_image_url.trim() || null,
-        button_background_image_url: settings.button_background_image_url.trim() || null,
         store_logo_image_url: settings.store_logo_image_url.trim() || null,
         rewards_balance_image_url: settings.rewards_balance_image_url.trim() || null,
         home_model_url: settings.home_model_url.trim() || null,
@@ -222,114 +198,6 @@ export default function ConfigSettings() {
           <label className="block">
             <span className="mb-2 block text-sm font-semibold text-slate-700">Nombre de la tienda *</span>
             <input name="store_name" required value={settings.store_name} onChange={updateSetting} className={inputClass} />
-          </label>
-          <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-slate-700">URL del banner horizontal</span>
-            <input
-              name="banner_url"
-              type="url"
-              maxLength={2048}
-              value={settings.banner_url}
-              onChange={updateSetting}
-              className={inputClass}
-              placeholder="https://"
-            />
-            <span className="mt-1 block text-xs text-slate-500">Se muestra debajo de la barra de navegación y se adapta al ancho de pantalla.</span>
-            {settings.banner_url && (
-              <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                {bannerPreviewError ? (
-                  <p role="alert" className="p-3 text-sm text-red-700">No se pudo cargar la imagen del banner.</p>
-                ) : (
-                  <img
-                    src={settings.banner_url}
-                    alt="Vista previa del banner"
-                    onError={() => setBannerPreviewError(true)}
-                    className="aspect-[6/1] w-full object-cover"
-                  />
-                )}
-              </div>
-            )}
-          </label>
-          <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-slate-700">URL del fondo de productos</span>
-            <input
-              name="product_card_background_image_url"
-              type="url"
-              maxLength={2048}
-              value={settings.product_card_background_image_url}
-              onChange={updateSetting}
-              className={inputClass}
-              placeholder="https://"
-            />
-            <span className="mt-1 block text-xs text-slate-500">Se aplica detrás de las tarjetas de producto en Inicio y Catálogo.</span>
-            {settings.product_card_background_image_url && (
-              <div className="mt-3 h-28 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                {cardBackgroundPreviewError ? (
-                  <p role="alert" className="p-3 text-sm text-red-700">No se pudo cargar la imagen de fondo de los productos.</p>
-                ) : (
-                  <img
-                    src={settings.product_card_background_image_url}
-                    alt="Vista previa del fondo de productos"
-                    onError={() => setCardBackgroundPreviewError(true)}
-                    className="h-full w-full object-cover"
-                  />
-                )}
-              </div>
-            )}
-          </label>
-          <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-slate-700">URL del fondo de la barra de inicio</span>
-            <input
-              name="navbar_background_image_url"
-              type="url"
-              maxLength={2048}
-              value={settings.navbar_background_image_url}
-              onChange={updateSetting}
-              className={inputClass}
-              placeholder="https://"
-            />
-            <span className="mt-1 block text-xs text-slate-500">Se muestra como imagen de fondo de la barra superior.</span>
-            {settings.navbar_background_image_url && (
-              <div className="mt-3 h-20 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                {navbarBackgroundPreviewError ? (
-                  <p role="alert" className="p-3 text-sm text-red-700">No se pudo cargar la imagen de fondo de la barra.</p>
-                ) : (
-                  <img
-                    src={settings.navbar_background_image_url}
-                    alt="Vista previa del fondo de la barra"
-                    onError={() => setNavbarBackgroundPreviewError(true)}
-                    className="h-full w-full object-cover"
-                  />
-                )}
-              </div>
-            )}
-          </label>
-          <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-slate-700">URL del fondo de todos los botones</span>
-            <input
-              name="button_background_image_url"
-              type="url"
-              maxLength={2048}
-              value={settings.button_background_image_url}
-              onChange={updateSetting}
-              className={inputClass}
-              placeholder="https://"
-            />
-            <span className="mt-1 block text-xs text-slate-500">Se aplica a los botones y enlaces con apariencia de botón; no modifica los menús desplegables.</span>
-            {settings.button_background_image_url && (
-              <div className="mt-3 h-20 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                {buttonBackgroundPreviewError ? (
-                  <p role="alert" className="p-3 text-sm text-red-700">No se pudo cargar la imagen de fondo de los botones.</p>
-                ) : (
-                  <img
-                    src={settings.button_background_image_url}
-                    alt="Vista previa del fondo de los botones"
-                    onError={() => setButtonBackgroundPreviewError(true)}
-                    className="h-full w-full object-cover"
-                  />
-                )}
-              </div>
-            )}
           </label>
           <label className="block">
             <span className="mb-2 block text-sm font-semibold text-slate-700">Imagen del logotipo de la tienda</span>

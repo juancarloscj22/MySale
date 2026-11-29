@@ -21,7 +21,7 @@ import ProductMedia from '../../components/ProductMedia';
 
 export default function Rewards() {
   const { user } = useAuth();
-  const { navbarBackgroundImageUrl, rewardsBalanceImageUrl } = useStoreSettings();
+  const { rewardsBalanceImageUrl } = useStoreSettings();
   const subscribe = useCallback((callback) => subscribeToRewardPoints(user?.id, callback), [user?.id]);
   const getSnapshot = useCallback(() => getUserPoints(user?.id), [user?.id]);
   const points = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
@@ -40,14 +40,6 @@ export default function Rewards() {
   const [claimingPurchaseMissionId, setClaimingPurchaseMissionId] = useState('');
   const [claimingMissionId, setClaimingMissionId] = useState('');
   const [claimError, setClaimError] = useState('');
-  const cardBackgroundStyle = navbarBackgroundImageUrl
-    ? {
-        backgroundImage: `url("${navbarBackgroundImageUrl}")`,
-        backgroundPosition: 'center',
-        backgroundSize: 'cover',
-      }
-    : undefined;
-
   useEffect(() => {
     if (!user?.id) return undefined;
     let active = true;
@@ -185,7 +177,6 @@ export default function Rewards() {
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div
         className="mb-8 flex flex-col gap-4 overflow-hidden rounded-3xl border border-amber-200 bg-transparent p-2 shadow-sm md:flex-row md:items-center md:justify-between"
-        style={cardBackgroundStyle}
       >
         <div className="flex flex-1 items-center justify-between gap-3 rounded-2xl bg-transparent p-3 sm:gap-5 sm:p-6">
           <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">

@@ -356,13 +356,6 @@ header .sign-out-button {
   color: #2e8b57 !important;
 }
 
-.relative[data-store-button-background="enabled"] button,
-.relative[data-store-button-background="enabled"] a[class*="rounded-full"] {
-  background-image: var(--store-button-background-image);
-  background-position: center;
-  background-size: cover;
-}
-
 .rewards-daily-claim-button.rewards-daily-claim-button {
   background-color: #f0abfc !important;
   background-image: none !important;

@@ -19,7 +19,7 @@ const baseNavItems = [
 export default function Navbar() {
   const { totalItems } = useCart();
   const { user, profile, signOut } = useAuth();
-  const { storeName, storeLogoImageUrl, navbarBackgroundImageUrl } = useStoreSettings();
+  const { storeName, storeLogoImageUrl } = useStoreSettings();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [signOutError, setSignOutError] = useState('');
@@ -58,11 +58,6 @@ export default function Navbar() {
   return (
     <header
       className={`sticky top-0 z-50 border-0 transition-colors ${storefrontColorTheme ? 'bg-transparent storefront-color-theme' : 'bg-slate-950/90 backdrop-blur'}`}
-      style={navbarBackgroundImageUrl ? {
-        backgroundImage: `url("${navbarBackgroundImageUrl}")`,
-        backgroundPosition: 'center',
-        backgroundSize: 'cover',
-      } : undefined}
     >
       <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-4 lg:px-8">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
@@ -114,7 +109,6 @@ export default function Navbar() {
             <Suspense fallback={null}>
               <MessageInbox
                 userId={user.id}
-                navbarBackgroundImageUrl={navbarBackgroundImageUrl}
                 onNavigate={() => setMobileMenuOpen(false)}
               />
             </Suspense>

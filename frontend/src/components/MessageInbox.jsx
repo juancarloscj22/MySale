@@ -6,7 +6,7 @@ import MayCoinAmount from './MayCoinAmount';
 const formatDate = (value) =>
   new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 
-export default function MessageInbox({ userId, navbarBackgroundImageUrl, onNavigate }) {
+export default function MessageInbox({ userId, onNavigate }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [messageCount, setMessageCount] = useState(0);
@@ -135,11 +135,6 @@ export default function MessageInbox({ userId, navbarBackgroundImageUrl, onNavig
           role="dialog"
           aria-label="Bandeja de mensajes"
           className="message-inbox-panel fixed left-2 right-2 top-36 z-[60] mx-auto max-h-[calc(100dvh-10rem)] w-auto max-w-md overflow-x-hidden overflow-y-auto rounded-2xl border border-slate-200 bg-transparent p-4 text-white shadow-2xl sm:p-5 md:absolute md:left-auto md:right-0 md:top-full md:mx-0 md:max-h-[min(70vh,36rem)] md:w-[calc(100vw-1rem)]"
-          style={navbarBackgroundImageUrl ? {
-            backgroundImage: `url("${navbarBackgroundImageUrl}")`,
-            backgroundPosition: 'center',
-            backgroundSize: 'cover',
-          } : undefined}
         >
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-bold text-white">Mis mensajes</h2>

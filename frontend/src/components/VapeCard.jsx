@@ -1,14 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { useCart } from '../context/useCart';
-import { useStoreSettings } from '../context/useStoreSettings';
 import RewardRedeemButton from './RewardRedeemButton';
 import QuantitySelector from './QuantitySelector';
 import ProductMedia from './ProductMedia';
 
 export default function VapeCard({ product, acceptingOrders }) {
   const { addItem } = useCart();
-  const { productCardBackgroundImageUrl } = useStoreSettings();
   const availableFlavors = product.flavors.filter((flavor) => flavor.active);
   const [selectedFlavorId, setSelectedFlavorId] = useState(
     () => availableFlavors.find((flavor) => flavor.stock > 0)?.id ?? '',
@@ -21,11 +19,6 @@ export default function VapeCard({ product, acceptingOrders }) {
   return (
     <article
       className="storefront-product-card group min-w-0 overflow-hidden rounded-2xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
-      style={productCardBackgroundImageUrl ? {
-        backgroundImage: `url("${productCardBackgroundImageUrl}")`,
-        backgroundPosition: 'center',
-        backgroundSize: 'cover',
-      } : undefined}
     >
       <Link to={`/product/${product.id}`} className="block overflow-hidden">
         <div className="relative">

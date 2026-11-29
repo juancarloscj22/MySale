@@ -2,13 +2,11 @@ import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import StoreBanner from './components/StoreBanner';
 import RewardMissionManager from './components/RewardMissionManager';
 import { CartProvider } from './context/CartContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { StoreSettingsProvider } from './context/StoreSettingsProvider.jsx';
 import ParticleField from './components/ParticleField';
-import { useStoreSettings } from './context/useStoreSettings';
 import ProtectedRoute from './routes/ProtectedRoute';
 import AdminRoute from './routes/AdminRoute';
 import DeveloperRoute from './routes/DeveloperRoute';
@@ -37,7 +35,6 @@ function StorefrontColorTheme({ children }) {
 }
 
 function Storefront() {
-  const { buttonBackgroundImageUrl } = useStoreSettings();
   const { pathname } = useLocation();
   const whiteOutsidePanels =
     pathname === '/mi-cuenta' ||
@@ -74,19 +71,10 @@ function Storefront() {
   }, []);
 
   return (
-    <div
-      className="transparent-panels relative isolate min-h-screen bg-black text-slate-900"
-      data-store-button-background={buttonBackgroundImageUrl ? 'enabled' : undefined}
-      style={{
-        ...(buttonBackgroundImageUrl ? {
-          '--store-button-background-image': `url("${buttonBackgroundImageUrl}")`,
-        } : {}),
-      }}
-    >
+    <div className="transparent-panels relative isolate min-h-screen bg-black text-slate-900">
       <ParticleField className="z-20" />
       <div className="relative z-10 flex min-h-screen flex-col">
         <Navbar />
-        <StoreBanner />
         <main className={`flex-1${whiteOutsidePanels ? ' white-outside-panels' : ''}`}>
           <Suspense
             fallback={
