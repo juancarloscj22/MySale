@@ -10,6 +10,7 @@ const initialSettings = {
   product_card_background_image_url: '',
   navbar_background_image_url: '',
   button_background_image_url: '',
+  store_logo_image_url: '',
   rewards_balance_image_url: '',
   home_model_url: '',
   whatsapp_message: '',
@@ -24,6 +25,16 @@ const isHttpUrl = (value) => {
   if (!value.trim()) return true;
   try {
     return ['http:', 'https:'].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+};
+
+const isImageUrl = (value) => {
+  if (!value.trim()) return true;
+  try {
+    const pathname = new URL(value).pathname.toLowerCase();
+    return !pathname.endsWith('.glb') && !pathname.endsWith('.gltf');
   } catch {
     return false;
   }
@@ -46,6 +57,7 @@ export default function ConfigSettings() {
   const [cardBackgroundPreviewError, setCardBackgroundPreviewError] = useState(false);
   const [navbarBackgroundPreviewError, setNavbarBackgroundPreviewError] = useState(false);
   const [buttonBackgroundPreviewError, setButtonBackgroundPreviewError] = useState(false);
+  const [storeLogoPreviewError, setStoreLogoPreviewError] = useState(false);
   const [rewardsImagePreviewError, setRewardsImagePreviewError] = useState(false);
 
   useEffect(() => {
@@ -59,7 +71,7 @@ export default function ConfigSettings() {
 
     supabase
       .from('site_settings')
-      .select('whatsapp_number, store_name, banner_url, product_card_background_image_url, navbar_background_image_url, button_background_image_url, rewards_balance_image_url, home_model_url, whatsapp_message, currency_code, shipping_fee')
+      .select('whatsapp_number, store_name, banner_url, product_card_background_image_url, navbar_background_image_url, button_background_image_url, store_logo_image_url, rewards_balance_image_url, home_model_url, whatsapp_message, currency_code, shipping_fee')
       .eq('id', true)
       .single()
       .then(({ data, error: loadError }) => {
@@ -75,6 +87,7 @@ export default function ConfigSettings() {
           product_card_background_image_url: data.product_card_background_image_url ?? '',
           navbar_background_image_url: data.navbar_background_image_url ?? '',
           button_background_image_url: data.button_background_image_url ?? '',
+          store_logo_image_url: data.store_logo_image_url ?? '',
           rewards_balance_image_url: data.rewards_balance_image_url ?? '',
           home_model_url: data.home_model_url ?? '',
           whatsapp_message: data.whatsapp_message ?? '',
@@ -101,6 +114,7 @@ export default function ConfigSettings() {
     if (name === 'product_card_background_image_url') setCardBackgroundPreviewError(false);
     if (name === 'navbar_background_image_url') setNavbarBackgroundPreviewError(false);
     if (name === 'button_background_image_url') setButtonBackgroundPreviewError(false);
+    if (name === 'store_logo_image_url') setStoreLogoPreviewError(false);
     if (name === 'rewards_balance_image_url') setRewardsImagePreviewError(false);
   };
 
@@ -131,12 +145,18 @@ export default function ConfigSettings() {
       settings.product_card_background_image_url,
       settings.navbar_background_image_url,
       settings.button_background_image_url,
+      settings.store_logo_image_url,
       settings.rewards_balance_image_url,
       settings.home_model_url,
     ];
     if (imageUrls.some((url) => !isHttpUrl(url))) {
       setSaving(false);
-      setError('Las URLs del banner, fondos, recompensas y modelo 3D deben usar HTTP o HTTPS.');
+      setError('Las URLs del banner, fondos, logotipo, recompensas y modelo 3D deben usar HTTP o HTTPS.');
+      return;
+    }
+    if (!isImageUrl(settings.store_logo_image_url)) {
+      setSaving(false);
+      setError('La imagen del logotipo debe ser una imagen plana; no puede ser un modelo .glb o .gltf.');
       return;
     }
     try {
@@ -147,6 +167,7 @@ export default function ConfigSettings() {
         product_card_background_image_url: settings.product_card_background_image_url.trim() || null,
         navbar_background_image_url: settings.navbar_background_image_url.trim() || null,
         button_background_image_url: settings.button_background_image_url.trim() || null,
+        store_logo_image_url: settings.store_logo_image_url.trim() || null,
         rewards_balance_image_url: settings.rewards_balance_image_url.trim() || null,
         home_model_url: settings.home_model_url.trim() || null,
         whatsapp_message: settings.whatsapp_message.trim() || null,
@@ -311,7 +332,34 @@ export default function ConfigSettings() {
             )}
           </label>
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-slate-700">Imagen o modelo 3D de recompensas y logotipo</span>
+            <span className="mb-2 block text-sm font-semibold text-slate-700">Imagen del logotipo de la tienda</span>
+            <input
+              name="store_logo_image_url"
+              type="url"
+              maxLength={2048}
+              value={settings.store_logo_image_url}
+              onChange={updateSetting}
+              className={inputClass}
+              placeholder="https://"
+            />
+            <span className="mt-1 block text-xs text-slate-500">Imagen plana que se muestra junto al carrito en la barra de navegación. No admite modelos 3D.</span>
+            {settings.store_logo_image_url && (
+              <div className="mt-3 h-28 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                {storeLogoPreviewError ? (
+                  <p role="alert" className="p-3 text-sm text-red-700">No se pudo cargar la imagen del logotipo.</p>
+                ) : (
+                  <img
+                    src={settings.store_logo_image_url}
+                    alt="Vista previa del logotipo"
+                    onError={() => setStoreLogoPreviewError(true)}
+                    className="h-full w-full object-contain"
+                  />
+                )}
+              </div>
+            )}
+          </label>
+          <label className="block">
+            <span className="mb-2 block text-sm font-semibold text-slate-700">Imagen o modelo 3D de recompensas</span>
             <input
               name="rewards_balance_image_url"
               type="url"
@@ -321,7 +369,7 @@ export default function ConfigSettings() {
               className={inputClass}
               placeholder="https://"
             />
-            <span className="mt-1 block text-xs text-slate-500">Esta imagen se muestra en el saldo de MayCoins y como logotipo de la barra. Acepta imágenes y modelos .glb/.gltf; los modelos son estáticos.</span>
+            <span className="mt-1 block text-xs text-slate-500">Esta imagen se muestra en el saldo de MayCoins. Acepta imágenes y modelos .glb/.gltf; los modelos son estáticos.</span>
             {settings.rewards_balance_image_url && (
               <div className="mt-3 h-28 overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
                 {rewardsImagePreviewError ? (
