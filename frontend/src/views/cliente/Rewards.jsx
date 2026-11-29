@@ -3,10 +3,12 @@ import { useAuth } from '../../context/useAuth';
 import { useStoreSettings } from '../../context/useStoreSettings';
 import {
   claimDailyLoginReward,
+  claimFreeRewardMission,
   getRewardMissions,
   getRewardMissionTargetLabel,
   getUserPoints,
   getClaimedDailyRewardMissionIds,
+  getClaimedFreeRewardMissionIds,
   getProductRedemptions,
   loadUserRewards,
   setUserPoints,
@@ -27,6 +29,7 @@ export default function Rewards() {
   const points = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const [missions, setMissions] = useState([]);
   const [claimedDailyMissionIds, setClaimedDailyMissionIds] = useState([]);
+  const [claimedFreeMissionIds, setClaimedFreeMissionIds] = useState([]);
   const [loadingMissions, setLoadingMissions] = useState(true);
   const [purchaseRewards, setPurchaseRewards] = useState([]);
   const [loadingPurchaseRewards, setLoadingPurchaseRewards] = useState(true);
@@ -39,6 +42,7 @@ export default function Rewards() {
   const [canScrollRedemptionsRight, setCanScrollRedemptionsRight] = useState(false);
   const [claimingPurchaseMissionId, setClaimingPurchaseMissionId] = useState('');
   const [claimingMissionId, setClaimingMissionId] = useState('');
+  const [claimingFreeMissionId, setClaimingFreeMissionId] = useState('');
   const [claimError, setClaimError] = useState('');
   useEffect(() => {
     if (!user?.id) return undefined;
@@ -46,12 +50,14 @@ export default function Rewards() {
     Promise.all([
       getRewardMissions(),
       getClaimedDailyRewardMissionIds(),
+      getClaimedFreeRewardMissionIds(user.id),
       loadUserRewards(user.id),
     ])
-      .then(([rewardMissions, dailyClaims]) => {
+      .then(([rewardMissions, dailyClaims, freeClaims]) => {
         if (!active) return;
         setMissions(rewardMissions);
         setClaimedDailyMissionIds(dailyClaims);
+        setClaimedFreeMissionIds(freeClaims);
       })
       .catch((error) => {
         if (active) setClaimError(error.message);
@@ -143,6 +149,21 @@ export default function Rewards() {
       setClaimError(error.message);
     } finally {
       setClaimingMissionId('');
+    }
+  };
+
+  const handleFreeMissionClaim = async (mission) => {
+    setClaimError('');
+    setClaimingFreeMissionId(mission.id);
+    try {
+      const balance = await claimFreeRewardMission(mission);
+      setUserPoints(balance, user.id);
+      setClaimedFreeMissionIds((current) => [...new Set([...current, mission.id])]);
+      setMissions((current) => current.filter((item) => item.id !== mission.id));
+    } catch (error) {
+      setClaimError(error.message);
+    } finally {
+      setClaimingFreeMissionId('');
     }
   };
 
@@ -354,7 +375,9 @@ export default function Rewards() {
             && (
               mission.type === 'daily_login'
                 ? !claimedDailyMissionIds.includes(mission.id)
-                : !purchaseRewards.some(
+                : mission.type === 'free'
+                  ? !claimedFreeMissionIds.includes(mission.id)
+                  : !purchaseRewards.some(
                   (reward) => reward.mission_id === mission.id && reward.claimed_at,
                 )
             )
@@ -368,7 +391,7 @@ export default function Rewards() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">
-                      {mission.type === 'daily_login' ? 'Diario' : 'Compra'}
+                      {mission.type === 'daily_login' ? 'Diario' : mission.type === 'free' ? 'Libre' : 'Compra'}
                     </p>
                     <h3 className="mt-2 text-2xl font-black text-slate-900">{mission.title}</h3>
                   </div>
@@ -384,7 +407,19 @@ export default function Rewards() {
                 <div className="mt-4 text-sm text-slate-600">
                   {getRewardMissionTargetLabel(mission)}
                 </div>
-                {mission.type !== 'daily_login' && (() => {
+                {mission.type === 'free' && (
+                  <button
+                    type="button"
+                    onClick={() => void handleFreeMissionClaim(mission)}
+                    disabled={claimingFreeMissionId !== ''}
+                    className="rewards-daily-claim-button mt-5 w-full rounded-full bg-fuchsia-300 px-5 py-2.5 text-xl font-bold text-black transition hover:bg-fuchsia-400 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+                  >
+                    {claimingFreeMissionId === mission.id
+                      ? 'Canjeando...'
+                      : <span className="text-xl">Canjear recompensa</span>}
+                  </button>
+                )}
+                {mission.type !== 'daily_login' && mission.type !== 'free' && (() => {
                   const reward = purchaseRewards.find((item) => item.mission_id === mission.id);
 
                   return (

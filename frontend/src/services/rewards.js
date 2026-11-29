@@ -29,6 +29,7 @@ export async function getRewardMissions() {
 
 export function getRewardMissionTargetLabel(mission) {
   if (mission.type === 'daily_login') return 'Acceso diario';
+  if (mission.type === 'free') return 'Reclamo libre, sin compra';
   if (mission.type === 'purchase_quantity') {
     return `Compra ${Number(mission.targetValue).toLocaleString('es-MX')} productos en un pedido`;
   }
@@ -187,12 +188,43 @@ export async function getClaimedDailyRewardMissionIds() {
   return data.map((claim) => claim.mission_id);
 }
 
+export async function getClaimedFreeRewardMissionIds(userId) {
+  if (!userId) return [];
+
+  const { data, error } = await supabase
+    .from('reward_claims')
+    .select('mission_id')
+    .eq('user_id', userId);
+
+  if (error) throw error;
+  if (!Array.isArray(data)) {
+    throw new Error('Supabase devolvió un resultado inválido al consultar las misiones libres.');
+  }
+  return data.map((claim) => claim.mission_id);
+}
+
 export async function claimDailyLoginReward(mission) {
   if (!mission?.id || mission.type !== 'daily_login') {
     throw new Error('La misión diaria indicada no es válida.');
   }
 
   const { data, error } = await supabase.rpc('claim_daily_reward', {
+    p_mission_id: mission.id,
+  });
+  if (error) throw error;
+  const balance = Number(data);
+  if (!Number.isSafeInteger(balance) || balance < 0) {
+    throw new Error('Supabase devolvió un saldo inválido al reclamar la misión.');
+  }
+  return balance;
+}
+
+export async function claimFreeRewardMission(mission) {
+  if (!mission?.id || mission.type !== 'free') {
+    throw new Error('La misión libre indicada no es válida.');
+  }
+
+  const { data, error } = await supabase.rpc('claim_free_reward_mission', {
     p_mission_id: mission.id,
   });
   if (error) throw error;

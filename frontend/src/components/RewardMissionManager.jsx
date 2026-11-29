@@ -74,9 +74,12 @@ export default function RewardMissionManager() {
     const targetValue = Number(form.targetValue);
     const rewardPoints = Number(form.rewardPoints);
     if (
-      !Number.isFinite(targetValue)
-      || targetValue <= 0
-      || (form.type === 'purchase_quantity' && !Number.isInteger(targetValue))
+      form.type !== 'free'
+      && (
+        !Number.isFinite(targetValue)
+        || targetValue <= 0
+        || (form.type === 'purchase_quantity' && !Number.isInteger(targetValue))
+      )
     ) {
       setNotice(form.type === 'purchase_quantity'
         ? 'La cantidad de productos debe ser un número entero mayor que cero.'
@@ -93,7 +96,7 @@ export default function RewardMissionManager() {
         title,
         description: description || 'Misión de recompensas.',
         type: form.type,
-        targetValue,
+        targetValue: form.type === 'free' ? 0 : targetValue,
         rewardPoints,
         active: form.active,
       }), profile.id);
@@ -187,6 +190,7 @@ export default function RewardMissionManager() {
                 <option value="daily_login">Inicio de sesión diario</option>
                 <option value="purchase_total">Compra por total gastado</option>
                 <option value="purchase_quantity">Cantidad comprada</option>
+                <option value="free">Libre (sin compra)</option>
               </select>
             </label>
             <label className="block">
@@ -200,20 +204,22 @@ export default function RewardMissionManager() {
                 className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-700 outline-none focus:border-amber-500"
               />
             </label>
-            <label className="block">
-              <span className="mb-2 block text-sm font-semibold text-slate-700">
-                {form.type === 'purchase_quantity' ? 'Cantidad de productos' : 'Objetivo'}
-              </span>
-              <input
-                name="targetValue"
-                type="number"
-                min="1"
-                step={form.type === 'purchase_quantity' ? '1' : 'any'}
-                value={form.targetValue}
-                onChange={handleChange}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-700 outline-none focus:border-amber-500"
-              />
-            </label>
+            {form.type !== 'free' && (
+              <label className="block">
+                <span className="mb-2 block text-sm font-semibold text-slate-700">
+                  {form.type === 'purchase_quantity' ? 'Cantidad de productos' : 'Objetivo'}
+                </span>
+                <input
+                  name="targetValue"
+                  type="number"
+                  min="1"
+                  step={form.type === 'purchase_quantity' ? '1' : 'any'}
+                  value={form.targetValue}
+                  onChange={handleChange}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-700 outline-none focus:border-amber-500"
+                />
+              </label>
+            )}
             <label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700">
               <input
                 name="active"
@@ -246,7 +252,7 @@ export default function RewardMissionManager() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">
-                    {mission.type === 'daily_login' ? 'Diario' : 'Compra'}
+                    {mission.type === 'daily_login' ? 'Diario' : mission.type === 'free' ? 'Libre' : 'Compra'}
                   </p>
                   <h3 className="mt-2 text-2xl font-black text-slate-900">{mission.title}</h3>
                 </div>
