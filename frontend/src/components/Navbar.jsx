@@ -107,7 +107,7 @@ export default function Navbar() {
             setMobileMenuOpen(false);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="navbar-brand-title -translate-x-5 justify-self-center rounded-lg px-2 py-1 text-center text-xs font-black tracking-[0.18em] text-white sm:-translate-x-10 sm:px-4 sm:py-2 sm:text-lg sm:tracking-[0.28em]"
+          className="navbar-brand-title -translate-x-2 justify-self-center rounded-lg px-2 py-1 text-center text-xs font-black tracking-[0.18em] text-white sm:-translate-x-6 sm:px-4 sm:py-2 sm:text-lg sm:tracking-[0.28em]"
         >
           MYSALE
         </NavLink>
