@@ -271,9 +271,15 @@ export default function Checkout() {
             {items.map((item) => (
               <div key={item.cartKey ?? item.id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <ProductMedia
-                  src={item.flavor_image_url || item.image}
+                  src={
+                    item.flavor_model_url
+                    || item.bundleComponents?.find((component) => component.model_url)?.model_url
+                    || item.flavor_image_url
+                    || item.image
+                  }
                   alt={`${item.name}${item.flavor ? ` - ${item.flavor}` : ''}`}
                   interactive={false}
+                  autoRotate={false}
                   className="h-24 w-24 rounded-xl object-cover"
                 />
                 <div className="min-w-32 flex-1">

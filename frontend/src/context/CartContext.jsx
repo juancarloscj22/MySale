@@ -56,6 +56,7 @@ export function CartProvider({ children }) {
               flavor_id: redemption.flavor_id,
               flavor: redemption.flavor_name ?? '',
               flavor_image_url: redemption.image_url ?? '',
+              flavor_model_url: redemption.model_url ?? '',
               price: 0,
               originalPrice: 0,
               discount_percent: 0,
@@ -114,6 +115,7 @@ export function CartProvider({ children }) {
         flavor_id: flavor.id,
         flavor: flavor.flavor,
         flavor_image_url: flavor.image_url ?? '',
+        flavor_model_url: flavor.model_url ?? '',
         flavor_stock: flavor.stock,
         quantity,
       }];
@@ -123,6 +125,9 @@ export function CartProvider({ children }) {
   const addRedeemedItem = (product, redemption, userId) => {
     if (!product?.id || !redemption?.redemption_id || !redemption?.flavor_id) return;
     const cartKey = `redemption:${redemption.redemption_id}`;
+    const redeemedFlavor = product.flavors?.find(
+      (flavor) => flavor.id === redemption.flavor_id,
+    );
 
     setItems((current) => {
       if (current.some((item) => item.reward_redemption_id === redemption.redemption_id)) {
@@ -135,6 +140,9 @@ export function CartProvider({ children }) {
         flavor_id: redemption.flavor_id,
         flavor: redemption.flavor,
         flavor_image_url: redemption.image_url ?? '',
+        flavor_model_url: redemption.model_url
+          ?? redeemedFlavor?.model_url
+          ?? '',
         quantity: 1,
         price: 0,
         originalPrice: 0,

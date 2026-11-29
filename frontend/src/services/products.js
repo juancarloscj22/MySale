@@ -56,7 +56,7 @@ async function getBundleComponents(bundleIds) {
       product_flavor_id,
       quantity,
       component_product:products!bundle_components_product_id_fkey(name, active, image_url),
-      component_flavor:product_flavors!bundle_components_product_flavor_id_fkey(flavor, image_url, stock, active)
+      component_flavor:product_flavors!bundle_components_product_flavor_id_fkey(flavor, image_url, model_url, stock, active)
     `)
     .in('bundle_product_id', bundleIds);
 
@@ -76,6 +76,7 @@ async function getBundleComponents(bundleIds) {
     image_url: component.component_flavor?.image_url
       || component.component_product?.image_url
       || '',
+    model_url: component.component_flavor?.model_url || '',
   }));
 }
 
