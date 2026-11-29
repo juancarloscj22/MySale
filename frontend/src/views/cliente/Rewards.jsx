@@ -310,7 +310,6 @@ export default function Rewards() {
               <article
                 key={reward.mission_id}
                 className="overflow-hidden rounded-3xl border border-slate-200 bg-transparent p-2 shadow-sm"
-                style={cardBackgroundStyle}
               >
                 <div className="h-full rounded-2xl bg-transparent p-5">
                   <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Compra completada</p>
@@ -364,7 +363,6 @@ export default function Rewards() {
             <article
               key={mission.id}
               className="overflow-hidden rounded-3xl border border-slate-200 bg-transparent p-2 shadow-sm"
-              style={cardBackgroundStyle}
             >
               <div className="h-full rounded-2xl bg-transparent p-5">
                 <div className="flex items-start justify-between gap-3">
