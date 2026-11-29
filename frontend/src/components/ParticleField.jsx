@@ -10,14 +10,12 @@ const supportsOffscreenCanvas = (
 
 export default function ParticleField({ className = '' }) {
   const canvasRef = useRef(null);
-  const nebulaCanvasRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
 
-    const nebulaCanvas = nebulaCanvasRef.current;
-    if (supportsOffscreenCanvas && nebulaCanvas) {
+    if (supportsOffscreenCanvas) {
       let worker = null;
       let resizeObserver = null;
       const resize = () => {
@@ -46,15 +44,13 @@ export default function ParticleField({ className = '' }) {
           };
           const bounds = canvas.getBoundingClientRect();
           const particleCanvas = canvas.transferControlToOffscreen();
-          const offscreenNebulaCanvas = nebulaCanvas.transferControlToOffscreen();
           worker.postMessage({
             type: 'init',
             particleCanvas,
-            nebulaCanvas: offscreenNebulaCanvas,
             width: bounds.width,
             height: bounds.height,
             devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
-          }, [particleCanvas, offscreenNebulaCanvas]);
+          }, [particleCanvas]);
 
           resizeObserver = new ResizeObserver(resize);
           resizeObserver.observe(canvas);
@@ -305,21 +301,10 @@ export default function ParticleField({ className = '' }) {
   }, []);
 
   return (
-    <>
-      {supportsOffscreenCanvas ? (
-        <canvas
-          ref={nebulaCanvasRef}
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 h-[100lvh] w-[100lvw]"
-        />
-      ) : (
-        <div className="nebula-layer" aria-hidden="true" />
-      )}
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className={`pointer-events-none fixed inset-0 h-[100lvh] w-[100lvw] ${className}`}
-      />
-    </>
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className={`pointer-events-none fixed inset-0 h-[100lvh] w-[100lvw] ${className}`}
+    />
   );
 }

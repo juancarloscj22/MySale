@@ -3,9 +3,7 @@ const PARTICLE_COUNT = { mobile: 240, desktop: 400 };
 const MAX_DEVICE_PIXEL_RATIO = 2;
 
 let particleCanvas;
-let nebulaCanvas;
 let particleContext;
-let nebulaContext;
 let particleSprite;
 let width = 0;
 let height = 0;
@@ -55,7 +53,7 @@ function setCanvasSize(canvas, context) {
 }
 
 function resize(nextWidth, nextHeight, nextDevicePixelRatio) {
-  if (!nextWidth || !nextHeight || !particleContext || !nebulaContext) return;
+  if (!nextWidth || !nextHeight || !particleContext) return;
 
   const previousWidth = width;
   const previousHeight = height;
@@ -65,7 +63,6 @@ function resize(nextWidth, nextHeight, nextDevicePixelRatio) {
   mobileViewport = width < 640;
 
   setCanvasSize(particleCanvas, particleContext);
-  setCanvasSize(nebulaCanvas, nebulaContext);
 
   if (previousWidth && previousHeight) {
     const scaleX = width / previousWidth;
@@ -85,63 +82,6 @@ function resize(nextWidth, nextHeight, nextDevicePixelRatio) {
   while (ambientParticles.length < count) ambientParticles.push(createParticle());
 }
 
-function drawNebulaGlow(x, y, radiusX, radiusY, color, strength) {
-  nebulaContext.save();
-  nebulaContext.translate(x, y);
-  nebulaContext.scale(radiusX, radiusY);
-  const gradient = nebulaContext.createRadialGradient(0, 0, 0, 0, 0, 1);
-  gradient.addColorStop(0, `rgba(${color}, ${strength})`);
-  gradient.addColorStop(1, `rgba(${color}, 0)`);
-  nebulaContext.fillStyle = gradient;
-  nebulaContext.fillRect(-1, -1, 2, 2);
-  nebulaContext.restore();
-}
-
-function drawNebula(timestamp) {
-  nebulaContext.clearRect(0, 0, width, height);
-
-  const cycleDuration = mobileViewport ? 24000 : 18000;
-  const cycleProgress = (timestamp % cycleDuration) / cycleDuration;
-  const opacity = Math.sin(Math.PI * cycleProgress) * (mobileViewport ? 0.68 : 0.82);
-  const drift = timestamp / (mobileViewport ? 28000 : 20000) * Math.PI * 2;
-  const offsetX = Math.sin(drift) * width * 0.04;
-  const offsetY = Math.cos(drift) * height * 0.03;
-
-  nebulaContext.globalAlpha = opacity;
-  drawNebulaGlow(
-    width * 0.18 + offsetX,
-    height * 0.28 + offsetY,
-    width * 0.42,
-    height * 0.34,
-    '0, 255, 90',
-    0.3,
-  );
-  drawNebulaGlow(
-    width * 0.78 - offsetX,
-    height * 0.36 - offsetY,
-    width * 0.46,
-    height * 0.38,
-    '35, 205, 72',
-    0.24,
-  );
-  drawNebulaGlow(
-    width * 0.48 + offsetX * 0.6,
-    height * 0.82 - offsetY,
-    width * 0.48,
-    height * 0.4,
-    '0, 220, 70',
-    0.2,
-  );
-  drawNebulaGlow(
-    width * 0.55 - offsetX * 0.5,
-    height * 0.52 + offsetY * 0.5,
-    width * 0.54,
-    height * 0.46,
-    '0, 120, 40',
-    0.12,
-  );
-  nebulaContext.globalAlpha = 1;
-}
 
 function drawParticle(particle, opacity) {
   const glowRadius = particle.radius * 2.6;
@@ -175,14 +115,13 @@ function drawShootingStar(star) {
 }
 
 function renderFrame(timestamp) {
-  if (!pageVisible || !particleContext || !nebulaContext) return;
+  if (!pageVisible || !particleContext) return;
 
   const frameScale = previousFrameTimestamp
     ? Math.min((timestamp - previousFrameTimestamp) / (1000 / 60), 2)
     : 1;
   previousFrameTimestamp = timestamp;
 
-  drawNebula(timestamp);
   particleContext.clearRect(0, 0, width, height);
 
   for (const particle of ambientParticles) {
@@ -226,9 +165,7 @@ function scheduleNextFrame() {
 
 function initialize(message) {
   particleCanvas = message.particleCanvas;
-  nebulaCanvas = message.nebulaCanvas;
   particleContext = particleCanvas.getContext('2d');
-  nebulaContext = nebulaCanvas.getContext('2d');
 
   particleSprite = new OffscreenCanvas(64, 64);
   const spriteContext = particleSprite.getContext('2d');
