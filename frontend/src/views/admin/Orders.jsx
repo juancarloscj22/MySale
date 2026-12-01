@@ -7,12 +7,13 @@ import { getAllOrders, updateOrderStatus } from '../../services/orders';
 const statuses = [
   { value: 'pending', label: 'Pendiente' },
   { value: 'confirmed', label: 'Confirmado' },
-  { value: 'preparing', label: 'Preparando' },
-  { value: 'ready', label: 'Listo' },
   { value: 'in_transit', label: 'En tránsito' },
   { value: 'completed', label: 'Completado' },
   { value: 'cancelled', label: 'Cancelado' },
 ];
+
+const getVisibleStatus = (status) =>
+  status === 'preparing' || status === 'ready' ? 'confirmed' : status;
 
 const formatDate = (value) =>
   new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' }).format(
@@ -149,20 +150,31 @@ export default function Orders() {
                   <p className="mt-1 break-all font-mono text-sm text-slate-700">{order.id}</p>
                   <p className="mt-2 text-sm text-slate-500">{formatDate(order.created_at)}</p>
                 </div>
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-500">Estado</span>
-                  <select
-                    value={order.status}
-                    disabled={busyOrderId === order.id}
-                    onChange={(event) => void handleStatusChange(order, event.target.value)}
-                    className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 disabled:opacity-60"
-                  >
-                    {statuses.map((status) => (
-                      <option key={status.value} value={status.value}>{status.label}</option>
-                    ))}
-                  </select>
-                </label>
               </div>
+              <ol
+                aria-label={`Estado del pedido ${order.id}`}
+                className="mt-4 grid grid-cols-2 gap-1 sm:flex sm:flex-wrap sm:justify-center"
+              >
+                {statuses.map((status) => {
+                  const isActive = status.value === getVisibleStatus(order.status);
+                  const isBusy = busyOrderId === order.id;
+
+                  return (
+                    <li key={status.value} className="w-full sm:w-fit">
+                      <button
+                        type="button"
+                        data-status={status.value}
+                        aria-current={isActive ? 'step' : undefined}
+                        disabled={isBusy || isActive}
+                        onClick={() => void handleStatusChange(order, status.value)}
+                        className="order-status-step w-full whitespace-nowrap rounded-xl border px-4 py-2.5 text-center text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 sm:w-fit"
+                      >
+                        {status.label}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
               {order.status === 'completed' && order.user_id && rewardNotificationErrors[order.id] && (
                 <p role="alert" className="mt-4 text-sm text-amber-800">
                   No se pudieron procesar todas las misiones: {rewardNotificationErrors[order.id]}

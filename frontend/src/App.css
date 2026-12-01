@@ -326,34 +326,34 @@ header .sign-out-button {
   border-width: 0 !important;
 }
 
-#root > .transparent-panels .my-orders-page .order-status-step {
+#root > .transparent-panels .order-status-step {
   border-width: 2px !important;
   background-color: transparent !important;
   background-image: none !important;
   color: #fff !important;
 }
 
-#root > .transparent-panels .my-orders-page .order-status-step[data-status="pending"] {
+#root > .transparent-panels .order-status-step[data-status="pending"] {
   border-color: #7883a3 !important;
 }
 
-#root > .transparent-panels .my-orders-page .order-status-step[data-status="confirmed"] {
+#root > .transparent-panels .order-status-step[data-status="confirmed"] {
   border-color: #3b8dff !important;
 }
 
-#root > .transparent-panels .my-orders-page .order-status-step[data-status="in_transit"] {
+#root > .transparent-panels .order-status-step[data-status="in_transit"] {
   border-color: #c2410c !important;
 }
 
-#root > .transparent-panels .my-orders-page .order-status-step[data-status="completed"] {
+#root > .transparent-panels .order-status-step[data-status="completed"] {
   border-color: #39e639 !important;
 }
 
-#root > .transparent-panels .my-orders-page .order-status-step[data-status="cancelled"] {
+#root > .transparent-panels .order-status-step[data-status="cancelled"] {
   border-color: #ef4444 !important;
 }
 
-#root > .transparent-panels .my-orders-page .order-status-step[aria-current="step"] {
+#root > .transparent-panels .order-status-step[aria-current="step"] {
   position: relative;
   z-index: 1;
   animation: active-order-status 900ms ease-in-out infinite alternate;
