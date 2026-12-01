@@ -1,16 +1,31 @@
 import { useEffect, useState } from 'react';
-import { getPaymentMethodLabel } from '../../lib/orderOptions';
 import { getMyOrders } from '../../services/orders';
 
-const statusLabels = {
-  pending: 'Pendiente',
-  confirmed: 'Confirmado',
-  preparing: 'Preparando',
-  ready: 'Listo',
-  in_transit: 'En tránsito',
-  completed: 'Completado',
-  cancelled: 'Cancelado',
-};
+const orderStatuses = [
+  {
+    value: 'pending',
+    label: 'Pendiente',
+    border: 'border-slate-400',
+  },
+  {
+    value: 'confirmed',
+    label: 'Confirmado',
+    border: 'border-blue-500',
+  },
+  {
+    value: 'in_transit',
+    label: 'En tránsito',
+    border: 'border-orange-500',
+  },
+  {
+    value: 'completed',
+    label: 'Completado',
+    border: 'border-emerald-500',
+  },
+];
+
+const getVisibleStatus = (status) =>
+  status === 'preparing' || status === 'ready' ? 'confirmed' : status;
 
 const formatDate = (value) =>
   new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' }).format(
@@ -61,24 +76,40 @@ export default function MyOrders() {
           {orders.map((order) => (
             <article key={order.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Pedido</p>
-                  <p className="mt-1 break-all font-mono text-sm text-slate-700">{order.id}</p>
-                </div>
-                <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-700">
-                  {statusLabels[order.status] ?? order.status}
-                </span>
+                <p className="text-sm text-slate-500">{formatDate(order.created_at)}</p>
               </div>
-              <p className="mt-2 text-sm text-slate-500">{formatDate(order.created_at)}</p>
-              <div className="mt-3 grid gap-1 text-sm text-slate-600 sm:grid-cols-2">
-                <p>Fecha preferida: {order.delivery_date ?? 'Sin preferencia'}</p>
-                <p>Hora preferida: {order.delivery_time ? String(order.delivery_time).slice(0, 5) : 'Sin preferencia'}</p>
-                <p>Zona aledaña: {order.adjacent_zone ? 'Sí' : 'No'}</p>
-                <p>Medio de pago: {getPaymentMethodLabel(order.payment_method)}</p>
-                {order.payment_method === 'cash' && (
-                  <p>Requiere cambio: {order.cash_change_required ? 'Sí' : 'No'}</p>
+              <ol
+                aria-label="Estado del pedido"
+                className="mt-4 flex flex-wrap justify-center gap-1"
+              >
+                {order.status === 'cancelled' ? (
+                  <li
+                    data-status="cancelled"
+                    aria-current="step"
+                    className="order-status-step w-fit rounded-xl border border-red-500 px-4 py-2.5 text-center text-sm font-semibold"
+                  >
+                    Cancelado
+                  </li>
+                ) : (
+                  orderStatuses.map((status, index) => {
+                    const activeIndex = orderStatuses.findIndex(
+                      (item) => item.value === getVisibleStatus(order.status),
+                    );
+                    const isActive = index === activeIndex;
+
+                    return (
+                      <li
+                        key={status.value}
+                        data-status={status.value}
+                        aria-current={isActive ? 'step' : undefined}
+                        className={`order-status-step w-fit whitespace-nowrap rounded-xl border px-4 py-2.5 text-center text-sm font-semibold ${status.border}`}
+                      >
+                        {status.label}
+                      </li>
+                    );
+                  })
                 )}
-              </div>
+              </ol>
               <ul className="mt-4 space-y-2 border-t border-slate-100 pt-4 text-sm text-slate-600">
                 {order.order_items.map((item, index) => (
                   <li key={`${order.id}-${index}`} className="flex justify-between gap-4">
@@ -92,9 +123,24 @@ export default function MyOrders() {
                   Cupón {order.coupon_code}: -{formatAmount(order.coupon_discount, order.currency_code)}
                 </p>
               )}
-              <div className="mt-4 flex justify-between border-t border-slate-100 pt-4 text-sm">
-                <span className="text-slate-600">Envío {formatAmount(order.shipping_fee, order.currency_code)}</span>
-                <strong className="text-lg text-slate-900">{formatAmount(order.total, order.currency_code)}</strong>
+              <div className="mt-4 space-y-2 border-t border-slate-100 pt-4 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-slate-600">Subtotal</span>
+                  <span className="text-slate-700">
+                    {formatAmount(
+                      order.order_items.reduce((subtotal, item) => subtotal + Number(item.subtotal), 0),
+                      order.currency_code,
+                    )}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-600">Envío</span>
+                  <span className="text-slate-700">{formatAmount(order.shipping_fee, order.currency_code)}</span>
+                </div>
+                <div className="flex justify-between border-t border-slate-100 pt-2">
+                  <span className="font-semibold text-slate-700">Total</span>
+                  <strong className="text-lg text-slate-900">{formatAmount(order.total, order.currency_code)}</strong>
+                </div>
               </div>
             </article>
           ))}
