@@ -80,13 +80,13 @@ export default function MyOrders() {
               </div>
               <ol
                 aria-label="Estado del pedido"
-                className="mt-4 flex flex-wrap justify-center gap-1"
+                className="mt-4 grid grid-cols-2 gap-1 sm:flex sm:flex-wrap sm:justify-center"
               >
                 {order.status === 'cancelled' ? (
                   <li
                     data-status="cancelled"
                     aria-current="step"
-                    className="order-status-step w-fit rounded-xl border border-red-500 px-4 py-2.5 text-center text-sm font-semibold"
+                    className="order-status-step w-full rounded-xl border border-red-500 px-4 py-2.5 text-center text-sm font-semibold sm:w-fit"
                   >
                     Cancelado
                   </li>
@@ -102,7 +102,7 @@ export default function MyOrders() {
                         key={status.value}
                         data-status={status.value}
                         aria-current={isActive ? 'step' : undefined}
-                        className={`order-status-step w-fit whitespace-nowrap rounded-xl border px-4 py-2.5 text-center text-sm font-semibold ${status.border}`}
+                        className={`order-status-step w-full whitespace-nowrap rounded-xl border px-4 py-2.5 text-center text-sm font-semibold sm:w-fit ${status.border}`}
                       >
                         {status.label}
                       </li>
